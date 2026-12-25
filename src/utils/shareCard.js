@@ -6,7 +6,7 @@ const SITE = 'https://dc-wrapped-ui.pages.dev';
 export function captureCard(node) {
   return toPng(node, {
     pixelRatio: 2,
-    backgroundColor: '#0b0b0c',
+    backgroundColor: '#251b32',
     style: { padding: '16px 22px 22px 16px', margin: '0' },
     width: node.offsetWidth + 38,
     height: node.offsetHeight + 38,

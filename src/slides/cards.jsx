@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { HASHTAG, ORG_NAME, SEASON } from '../constants';
+import { Student, PixelScene } from '../ui/Arcade';
 import { PixelLogo } from '../ui/Pixel';
 import { FINISH_LABEL, fmt1, ordinal } from '../utils/format';
 import { shareCard } from '../utils/shareCard';
@@ -30,6 +31,7 @@ function CardShell({ cardRef, role, children }) {
         <span className="px">DC Wrapped {SEASON}</span>
         <PixelLogo size={30} circle="var(--white)" slash="var(--red)" />
       </div>
+      <div className="portrait"><Student/></div>
       {children}
       <div className="card-foot"><span>{ORG_NAME} · {role}</span><span>{HASHTAG}</span></div>
     </div>
@@ -66,7 +68,7 @@ export function DebaterCardSlide({ slide, actions }) {
         <div className="card-body">
           <p className="card-name">{c.name}</p>
           {c.school && <div className="card-sub">{c.school}</div>}
-          {c.strongest && <span className="card-tag">Edge: {c.strongest.label}</span>}
+          {c.strongest && <span className="card-tag"><span className={`skill-icon skill-${c.strongest.key}`} aria-hidden="true"/>Edge: {c.strongest.label}</span>}
           <div className="stat-rows" style={{ marginTop: 8 }}>
             {rows.map(([k, v, hot]) => (
               <div key={k} className="stat-row"><span className="k">{k}</span><span className="v" style={hot ? { color: 'var(--red)' } : undefined}>{v}</span></div>
@@ -125,7 +127,7 @@ export function ClosingSlide({ slide, actions }) {
   const { firstName, judge } = slide.data;
   return (
     <div className="s">
-      <PixelLogo size={72} />
+      <PixelScene dusk/>
       <h2 className="headline rise" style={{ marginTop: 28, fontSize: 'clamp(44px, 14vw, 56px)' }}>That’s a wrap{firstName ? ',' : '.'}<br />{firstName && <span className="red">{firstName}.</span>}</h2>
       <p className="body rise d1" style={{ marginTop: 16 }}>
         {judge

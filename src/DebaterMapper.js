@@ -1,3 +1,4 @@
+import { bestTheme } from './utils/themes';
 // Turns GET /api/v1/wrapped/debater into the slide list. A slide is dropped when its data
 // is missing, so every Wrapped only shows what it can back up.
 import {
@@ -127,6 +128,8 @@ export function mapDebaterToWrapped(payload) {
       percentile: summary.prelim_win_rate?.percentile ?? null,
     });
   }
+  const theme = bestTheme(page.speeches);
+  if (theme) add('theme', 'Debate themes', { ...theme, total: stats.total_rounds });
   add('furthest', 'Out-rounds', { finishes, furthest, tournaments: stats.tournaments_debated }, { duration: DENSE_SLIDE_DURATION });
   if (summary.speaker_rank) {
     add('rank', 'Speaker rank', {
@@ -145,7 +148,7 @@ export function mapDebaterToWrapped(payload) {
     }, { duration: DENSE_SLIDE_DURATION });
   }
   if (cats) {
-    add('scoresheet', 'Your scoresheet', { rows: cats.rows, speeches: page.categories.speeches }, { duration: DENSE_SLIDE_DURATION });
+    add('scoresheet', 'Your scoresheet', { rows: cats.rows, strongest: cats.strongest.key, speeches: page.categories.speeches }, { duration: DENSE_SLIDE_DURATION });
     const best = page.categories.bests?.find((b) => b.category === cats.strongest.key) ?? null;
     add('edge', 'Your edge', { strongest: cats.strongest, weakest: cats.weakest, best });
   }

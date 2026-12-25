@@ -3,7 +3,7 @@ import {
   FurthestSlide, MinutesSlide, ProgressSlide, RankSlide, RoundsSlide, WelcomeSlide, WinRateSlide,
 } from './debater';
 import {
-  EdgeSlide, GrowthSlide, LeagueSlide, ScoresheetSlide, SeatSlide, WinsSlide,
+  ThemeSlide, EdgeSlide, GrowthSlide, LeagueSlide, ScoresheetSlide, SeatSlide, WinsSlide,
 } from './insights';
 import {
   JudgeActivitySlide, JudgeCategoriesSlide, JudgeDecidesSlide, JudgeFavouriteSlide, JudgeHarshnessSlide,
@@ -16,6 +16,7 @@ export const SLIDES = {
   rounds: { Component: RoundsSlide },
   minutes: { Component: MinutesSlide },
   'win-rate': { Component: WinRateSlide },
+  theme: { Component: ThemeSlide },
   furthest: { Component: FurthestSlide },
   rank: { Component: RankSlide },
   progress: { Component: ProgressSlide },

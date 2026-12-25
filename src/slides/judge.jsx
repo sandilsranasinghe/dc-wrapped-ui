@@ -1,12 +1,13 @@
+import { RankNumber } from '../ui/RankNumber';
 import { CellGrid, MeterBar, PercentileStrip } from '../ui/Charts';
-import { PixelCircle } from '../ui/Pixel';
-import { fmt1, ordinal, plural, signed, topShare } from '../utils/format';
+import { PixelScene } from '../ui/Arcade';
+import { fmt1, plural, signed, topShare } from '../utils/format';
 
 export function JudgeWelcomeSlide({ slide }) {
   const { firstName, rounds, tournaments } = slide.data;
   return (
     <div className="s" style={{ position: 'relative' }}>
-      <PixelCircle r={24} size={300} className="pop d3" style={{ position: 'absolute', right: -110, bottom: -40 }} />
+      <PixelScene/>
       <p className="eyebrow rise">Adjudicator · 2026 season</p>
       <h1 className="headline rise d1" style={{ fontSize: 'clamp(44px, 14vw, 56px)', marginTop: 10 }}>
         Ayubowan,<br /><span className="red">{firstName}.</span>
@@ -51,7 +52,7 @@ export function JudgeActivitySlide({ slide }) {
   return (
     <div className="s">
       <p className="eyebrow rise">Of {judges} adjudicators, you were the</p>
-      <div className="hero-num rise d1"><span className="big-num">{ordinal(rank)}</span></div>
+      <div className="hero-num rise d1"><span className="big-num"><RankNumber value={rank}/></span></div>
       <p className="body rise d2" style={{ marginTop: 8 }}>most active this season · <b className="red-ink">top {topShare(pct)}%</b></p>
       <div className="rise d3" style={{ marginTop: 28 }}>
         <PercentileStrip value={pct} label={`More active than ${Math.round(pct)}% of adjudicators`} />
