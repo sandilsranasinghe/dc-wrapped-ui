@@ -31,7 +31,7 @@ function CardShell({ cardRef, role, children }) {
         <span className="px">DC Wrapped {SEASON}</span>
         <PixelLogo size={30} circle="var(--white)" slash="var(--red)" />
       </div>
-      <div className="portrait"><Student/></div>
+      {role === "Adjudicator" && <div className="portrait"><Student/></div>}
       {children}
       <div className="card-foot"><span>{ORG_NAME} · {role}</span><span>{HASHTAG}</span></div>
     </div>
@@ -47,7 +47,7 @@ function Actions({ share, replayIndex, actions }) {
       </div>
       <div className="card-links">
         <button type="button" className="link-btn" onClick={() => actions.onJump(replayIndex)}>Replay</button>
-        <button type="button" className="link-btn" onClick={actions.onStartQuiz}>Take the personality quiz</button>
+        <button type="button" className="link-btn" onClick={actions.onStartQuiz}>Take the quiz</button>
       </div>
     </div>
   );
@@ -57,19 +57,24 @@ export function DebaterCardSlide({ slide, actions }) {
   const c = slide.data;
   const share = useShare(`dc-wrapped-${SEASON}-${c.firstName.toLowerCase()}.png`, `${c.firstName}'s DC Wrapped ${SEASON}`, actions.toast);
   const rows = [
-    ['Rounds debated', c.rounds],
-    ['Average speaker score', fmt1(c.average)],
-    c.rank ? ['Speaker rank', `${ordinal(c.rank)} of ${c.rankedSpeakers}`, true] : null,
-    ['Furthest round', c.furthest && c.furthest !== 'broke' ? FINISH_LABEL[c.furthest] : c.breaks ? 'Broke' : '–'],
+    ['Rounds', c.rounds],
+    ['Speaker average', fmt1(c.average)],
+    c.rank ? ['Circuit rank', `${ordinal(c.rank)} of ${c.rankedSpeakers}`, true] : null,
+    ['Best finish', c.furthest && c.furthest !== 'broke' ? FINISH_LABEL[c.furthest] : c.breaks ? 'Broke' : '–'],
   ].filter(Boolean);
   return (
     <div className="s" style={{ paddingTop: 12 }}>
       <CardShell cardRef={share.ref} role="Debater">
         <div className="card-body">
-          <p className="card-name">{c.name}</p>
-          {c.school && <div className="card-sub">{c.school}</div>}
-          {c.strongest && <span className="card-tag"><span className={`skill-icon skill-${c.strongest.key}`} aria-hidden="true"/>Edge: {c.strongest.label}</span>}
-          <div className="stat-rows" style={{ marginTop: 8 }}>
+          <div className="card-identity">
+            <div className="portrait"><Student/></div>
+            <div>
+              <p className="card-name">{c.name}</p>
+              {c.school && <div className="card-sub">{c.school}</div>}
+              {c.strongest && <span className="card-tag"><span className={`skill-icon skill-${c.strongest.key}`} aria-hidden="true"/>{c.strongest.label}</span>}
+            </div>
+          </div>
+          <div className="stat-rows">
             {rows.map(([k, v, hot]) => (
               <div key={k} className="stat-row"><span className="k">{k}</span><span className="v" style={hot ? { color: 'var(--red)' } : undefined}>{v}</span></div>
             ))}
@@ -77,9 +82,9 @@ export function DebaterCardSlide({ slide, actions }) {
           {c.categories && (
             <div className="card-cats" aria-label="Content, style and strategy averages">
               {c.categories.map((r) => (
-                <div key={r.key}>
-                  <div className="c-lab">{r.label}</div>
-                  <div className="c-num">{fmt1(r.value)}<span style={{ fontSize: 11, color: '#55555a' }}>/{r.scale}</span></div>
+                <div key={r.key} className={`card-skill card-${r.key}`}>
+                  <div className="c-lab"><span className={`skill-icon skill-${r.key}`} aria-hidden="true"/>{r.label}</div>
+                  <div className="c-num">{fmt1(r.value)}<span>/{r.scale}</span></div>
                   <div className="c-bar"><span style={{ width: `${(100 * r.value) / r.scale}%` }} /></div>
                 </div>
               ))}
@@ -135,8 +140,8 @@ export function ClosingSlide({ slide, actions }) {
           : 'Thank you for every speech this season. See you on the circuit in 2027.'}
       </p>
       <div className="s-foot rise d2" style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 4 }}>
-        <button type="button" className="cta" onClick={actions.onStartQuiz}>Take the speaker quiz <span aria-hidden="true">▸</span></button>
-        <button type="button" className="ghost" onClick={() => actions.onJump(actions.total - 2)}>See my card again <span aria-hidden="true">▸</span></button>
+        <button type="button" className="cta" onClick={actions.onStartQuiz}>Take the quiz <span aria-hidden="true">▸</span></button>
+        <button type="button" className="ghost" onClick={() => actions.onJump(actions.total - 2)}>View my card <span aria-hidden="true">▸</span></button>
         <button type="button" className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={actions.onHome}>Start over</button>
       </div>
     </div>

@@ -2,14 +2,14 @@ import { toPng } from 'html-to-image';
 
 const SITE = 'https://dc-wrapped-ui.pages.dev';
 
-/** PNG data URL of `node` at 2x, on the page's black so the card's shadow shows. */
+/** PNG data URL of `node` at 2x, using the exact dimensions of the card. */
 export function captureCard(node) {
   return toPng(node, {
     pixelRatio: 2,
     backgroundColor: '#251b32',
-    style: { padding: '16px 22px 22px 16px', margin: '0' },
-    width: node.offsetWidth + 38,
-    height: node.offsetHeight + 38,
+    style: { margin: '0', maxWidth: 'none', boxSizing: 'border-box' },
+    width: node.offsetWidth,
+    height: node.offsetHeight,
     cacheBust: true,
   });
 }

@@ -1,0 +1,119 @@
+.season-growth {
+  --middle: clamp(56px, 18vw, 76px);
+  --settle: 2050ms;
+  text-align: center;
+}
+.season-growth .headline { font-size: clamp(30px, 10vw, 43px); }
+.growth-route, .growth-scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--middle) minmax(0, 1fr);
+  place-items: center;
+}
+.growth-route {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font: 700 clamp(16px, 5vw, 22px)/1.1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.growth-comparisons {
+  display: grid;
+  gap: clamp(14px, 3.7vh, 38px);
+  margin: clamp(22px, 4.6vh, 46px) 0 clamp(18px, 3.8vh, 40px);
+}
+.growth-content { --skill: #62befb; }
+.growth-style { --skill: #ff795d; }
+.growth-strategy { --skill: #60df9e; }
+.growth-row { color: var(--skill); }
+.growth-row h3, .growth-award {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 700 clamp(19px, 6vw, 25px)/1 var(--font-display);
+  margin: 0;
+}
+.growth-row h3 > span { width: 1.35em; }
+.growth-row .evolved-skill { display: block; }
+.growth-scores {
+  font: 400 clamp(48px, 16vw, 70px)/.9 'Jersey 15', monospace;
+  margin-top: 4px;
+}
+.growth-before { color: #cabfd1; }
+.growth-after {
+  color: var(--white);
+  display: inline-flex;
+  text-shadow: 2px 3px #4d253c;
+}
+.growth-window {
+  display: block;
+  overflow: hidden;
+  height: .9em;
+  width: .48em;
+}
+.growth-reel {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(.9em - 100%));
+}
+.growth-reel > span { height: .9em; flex: none; }
+.growth-row[data-best="true"], .growth-row[data-best="true"] .growth-after { color: var(--gold); }
+.growth-award { color: var(--gold); font-size: clamp(16px, 4.95vw, 21px); }
+.growth-award svg { width: .9em; }
+.growth-note { margin: 12px 0 0; line-height: 1.4; text-wrap: balance; }
+
+.growth-arrow {
+  --pixel: clamp(4px, 1.3vw, 6px);
+  --p: var(--pixel);
+  --n: calc(-1 * var(--p));
+  display: flex;
+  align-items: center;
+  width: calc(var(--p) * 8);
+  height: calc(var(--p) * 7);
+}
+.growth-route .growth-arrow { --pixel: 3px; color: var(--gold); }
+.arrow-shaft { width: calc(7 * var(--p)); height: var(--p); background: currentColor; }
+.arrow-tip {
+  width: var(--p);
+  height: var(--p);
+  background: currentColor;
+  box-shadow: var(--n) var(--n), var(--n) var(--p),
+    calc(2 * var(--n)) calc(2 * var(--n)), calc(2 * var(--n)) calc(2 * var(--p)),
+    calc(3 * var(--n)) calc(3 * var(--n)), calc(3 * var(--n)) calc(3 * var(--p));
+}
+@media (max-height: 700px) {
+  .growth-route { margin-top: 8px; }
+  .growth-comparisons { gap: 2.5vh; margin-block: 3vh; }
+  .growth-row h3 { font-size: 18px; }
+  .growth-scores { font-size: min(16vw, 9vh); margin-top: 2px; }
+  .growth-award { font-size: 18px; }
+  .growth-note { margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arcade-growth[data-motion="true"] {
+    & .headline, & .growth-route, & .growth-note { animation: ink-in .22s .28s backwards; }
+    & .growth-row h3, & .growth-before {
+      animation: mark-in .28s calc(.3s + var(--stagger)) backwards;
+    }
+    & .growth-row .growth-arrow {
+      animation: build-arrow .32s calc(.58s + var(--stagger)) steps(8) backwards;
+    }
+    & .growth-after { animation: ink-in .14s calc(.9s + var(--stagger)) backwards; }
+    & .growth-reel {
+      animation: roll-score var(--spin) calc(.96s + var(--stagger)) cubic-bezier(.2,.6,.24,1) backwards;
+    }
+    & .growth-row[data-best="true"] { animation: best-skill .3s var(--settle) backwards; }
+    & .growth-row[data-best="true"] .growth-after {
+      animation: ink-in .14s calc(.9s + var(--stagger)) backwards, best-mark .42s var(--settle) backwards;
+    }
+    & .growth-award { animation: rate-in .32s calc(var(--settle) + .12s) backwards; }
+  }
+}
+@keyframes mark-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes build-arrow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes roll-score { from { transform: translateY(0); } }
+@keyframes best-skill { from { color: var(--skill); } }
+@keyframes best-mark {
+  from { color: var(--white); }
+  40% { transform: scale(1.08); color: #fff0ae; }
+}

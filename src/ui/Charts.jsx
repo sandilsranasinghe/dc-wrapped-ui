@@ -75,19 +75,44 @@ export function StepChart({ onInspect, points, min, max, height = 200, label, fo
     }
   });
   const svg = useRef(null);
+  const mascot = useRef(null);
   const [selected, setSelected] = useState(null);
   const [playing, setPlaying] = useState(null);
   const length = distances.at(-1);
-  const labels = new Set(Array.from({ length: 5 }, (_, i) => {
-    const index = i * (n - 1) / 4;
-    return i < 2 ? Math.floor(index) : Math.ceil(index);
+  const labelCount = n <= 6 && points.every(p => p.label.length <= 7) ? n : 5;
+  const labels = new Set(Array.from({ length: labelCount }, (_, i) => {
+    const index = i * (n - 1) / Math.max(1, labelCount - 1);
+    return Math.round(index);
   }));
 
 
+  // Keep both endpoints. The other tournaments remain accessible by scrubbing
+  // when their pixel labels would collide at the actual rendered font width.
   useLayoutEffect(() => {
+    const chart = svg.current;
+    function fitLabels() {
+      const captions = [...chart.querySelectorAll('.tournament-label')];
+      if (captions.length < 3) return;
+      const boxes = captions.map(el => el.getBBox());
+      let right = boxes[0].x + boxes[0].width;
+      const limit = boxes.at(-1).x - 5;
+      for (let i = 1; i < boxes.length - 1; i++) {
+        const { x, width } = boxes[i];
+        const fits = x >= right + 5 && x + width <= limit;
+        captions[i].style.visibility = fits ? 'visible' : 'hidden';
+        if (fits) right = x + width;
+      }
+    }
+    fitLabels();
+    document.fonts.ready.then(() => { if (chart.isConnected) fitLabels(); });
+  }, [points]);
+
+  useLayoutEffect(() => {
+    if (selected != null) return;
     const path = svg.current.querySelector('.step-line');
+    const length = path.getTotalLength();
     const clock = path.getAnimations().find(a => a.animationName === 'trace');
-    if (!clock || selected != null) return;
+    if (!clock) return;
     const arrivals = [...svg.current.querySelectorAll(".step-point")].map(node => parseFloat(node.style.animationDelay));
     let frame;
     function draw() {
@@ -98,6 +123,10 @@ export function StepChart({ onInspect, points, min, max, height = 200, label, fo
       }
       if (t >= 0) {
         const index = Math.max(0, arrivals.findLastIndex(delay => delay <= Number(clock.currentTime) / 1000));
+        const point = path.getPointAtLength(t * length);
+        const sprite = mascot.current;
+        if (sprite) sprite.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
+        if (sprite) sprite.classList.toggle('biting', Math.floor(t * 18) % 2 === 0);
         setPlaying(index);
       }
       frame = requestAnimationFrame(draw);
@@ -142,8 +171,9 @@ export function StepChart({ onInspect, points, min, max, height = 200, label, fo
         } else if (event.key === 'Escape') setSelected(null);
       }}>
       <div className="score-readout" aria-hidden="true">
+        {active == null && <small>Drag to explore your scores</small>}
         {active != null && <span style={{ left: `clamp(22%, ${x(active) / W * 100}%, 78%)` }}>
-          {points[active].label} <b>{format(points[active].value)}</b>
+          <span>{points[active].label}</span> <b>{format(points[active].value)}</b>
         </span>}
       </div>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true" shapeRendering="crispEdges">
@@ -151,22 +181,32 @@ export function StepChart({ onInspect, points, min, max, height = 200, label, fo
           <line key={t} x1="0" x2={W} y1={padT + t * (H - padT - padB)} y2={padT + t * (H - padT - padB)} stroke="var(--line)" />
         ))}
         <path className="step-line" pathLength="1" d={d} fill="none" stroke="var(--red)" strokeWidth="4" />
-        {n > 1 && <path className="score-pixel" d={d} pathLength="1" fill="none" stroke="#ffde81" strokeWidth="7" strokeLinecap="square"/>}
         {points.map((p, i) => {
           const last = i === n - 1;
           const anchor = i === 0 ? 'start' : last ? 'end' : 'middle';
           return (
             <g key={i} className="step-point" style={{ animationDelay: `${0.42 + distances[i] * 1.55 / (length || 1)}s` }}>
               <rect className="score-marker" x={x(i) - 5} y={y(p.value) - 5} width="10" height="10" fill={active === i ? 'var(--gold)' : 'var(--white)'} stroke="var(--black)" strokeWidth="2" />
-              {active == null && (i === 0 || last) && <text x={x(i)} y={y(p.value) - 12} textAnchor="middle" fill="var(--white)" style={{ font: '700 13px var(--font-display)' }}>
+              {active == null && (i === 0 || last) && <text x={x(i)} y={y(p.value) - 12} textAnchor="middle" fill="var(--white)"
+                stroke="var(--black)" strokeWidth="4" paintOrder="stroke" style={{ font: "400 18px 'Jersey 15', monospace" }}>
                 {format(p.value)}
               </text>}
-              {labels.has(i) && <text x={x(i)} y={H - 12} textAnchor={anchor} fill="var(--dim)" style={{ font: '500 11px var(--font-body)' }}>
+              {labels.has(i) && <text className="tournament-label" x={x(i)} y={H - 12} textAnchor={anchor} fill="var(--dim)" style={{ font: '500 14px var(--font-display)' }}>
                 {p.label.length > 7 ? p.label.slice(0, 6) + '…' : p.label}
               </text>}
             </g>
           );
         })}
+        {active != null && (
+          <g ref={mascot} className="score-mascot"
+            transform={selected == null ? 'translate(' + x(0) + ' ' + y(points[0].value) + ')' : 'translate(' + x(selected) + ' ' + y(points[selected].value) + ')'}>
+            <path fill="#ffb83e" d="M-9-6h3v-3h11v2h3v3h2v4H4v2h6v4H7v3H-6V7h-3z"/>
+            <path fill="#fff4c5" d="M-6-7H5v2H-6z"/>
+            <path fill="#241528" d="M1-5h3v3H1z"/>
+            <path fill="#ffb83e" className="jaw" d="M4 0h6v2H4z"/>
+            <path fill="#ef3344" d="M-7 9h5v2h-5zM3 9h5v2H3z"/>
+          </g>
+        )}
       </svg>
     </div>
   );

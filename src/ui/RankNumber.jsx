@@ -8,10 +8,12 @@ export function RankNumber({ value, start }) {
     if (!start || !el.closest('.slide-area').matches('[data-motion="true"]')) return;
     const clock = el.getAnimations().find(a => a.animationName === 'rank-flash');
     if (!clock) return;
+    const countdown = 1350;
+    const startTime = clock.effect.getTiming().delay - countdown;
     const track = el.closest('.slide-area').querySelector('.rank-track');
     let frame;
     function tick() {
-      const t = Math.min(1, Math.max(0, (Number(clock.currentTime) - 420) / 1350));
+      const t = Math.min(1, Math.max(0, (Number(clock.currentTime) - startTime) / countdown));
       const rank = Math.round(value + (start - value) * (1 - t) ** 3);
       if (track) {
         track.style.setProperty('--position', (100 * (start - rank) / Math.max(1, start - 1)) + '%');

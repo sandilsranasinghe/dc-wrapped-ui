@@ -1,3 +1,4 @@
+import { SkillEvolution } from '../ui/SkillEvolution';
 import { useLayoutEffect, useRef } from 'react';
 import { Student, Medal } from '../ui/Arcade';
 // The 2026 additions: what your Content, Style and Strategy marks say about you.
@@ -11,7 +12,8 @@ const pctNote = (r) =>
       ? `${signed(r.value - r.fieldMean)} vs the circuit`
       : '';
 
-// Read the same animation clock as the bar, timeline or stamp.
+// Use the visible animation as the clock so a paused reveal also freezes the number.
+const markAnimations = ['fill-meter', 'league-count', 'edge-count', 'theme-count'];
 function AnimatedMark({ value, format, selector, sample }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
@@ -19,7 +21,7 @@ function AnimatedMark({ value, format, selector, sample }) {
     const section = node.closest('.slide-area');
     if (section.dataset.motion !== 'true') return;
     const target = selector ? node.closest('.stat-row, .cat-row, .s').querySelector(selector) : node;
-    const clock = target?.getAnimations().find(a => a.animationName === 'fill-meter' || a.animationName === 'season-sweep' || a.animationName === 'league-count');
+    const clock = target?.getAnimations().find(a => markAnimations.includes(a.animationName));
     if (!clock) return;
     let frame;
     function update() {
@@ -38,19 +40,19 @@ export function ScoresheetSlide({ slide }) {
   const { rows, strongest } = slide.data;
   return (
     <div className="s">
-      <p className="eyebrow rise">Judges mark every speech on three things</p>
+      <p className="eyebrow rise">Three marks for every speech</p>
       <h2 className="headline rise d1" style={{ marginTop: 8 }}>Your scoresheet</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 26, marginTop: 30 }}>
         {rows.map((r, i) => (
-          <div key={r.key} className={`cat-row rise d${i + 2}`} data-best={r.key === strongest} style={{ "--delay": (i * .25 + .3) + "s" }}>
-            <span className="name"><span className={`skill-icon skill-${r.key}`} aria-hidden="true"/>{r.label} <span className="small" style={{ fontFamily: 'var(--font-body)', fontWeight: 400 }}>· {r.blurb}</span></span>
+          <div key={r.key} className={`cat-row rise d${i + 2}`} data-best={r.key === strongest} style={{ "--delay": (i * .4 + .3) + "s" }}>
+            <span className="name"><span className={`skill-icon skill-${r.key}`} aria-hidden="true"/>{r.label}<span className="sr-only">, {r.blurb}</span></span>
             <span className="score"><AnimatedMark value={r.value} format={fmt1} selector=".grow"/><small>/{r.scale}</small></span>
             <div className="bar">
               <MeterBar
                 value={r.value}
                 max={r.scale}
                 mark={r.fieldMean}
-                delay={0.5 + i * 0.25}
+                delay={0.5 + i * 0.4}
                 label={`${r.label} ${fmt1(r.value)} out of ${r.scale}${r.fieldMean != null ? `, circuit average ${fmt1(r.fieldMean)}` : ''}`}
               />
             </div>
@@ -59,7 +61,7 @@ export function ScoresheetSlide({ slide }) {
         ))}
       </div>
       <p className="small s-foot">
-        Bars are your prelim average. The white tick is the circuit average. Replies are left out.
+        Your prelim averages, excluding replies. White ticks show the circuit average.
       </p>
     </div>
   );
@@ -70,16 +72,20 @@ export function EdgeSlide({ slide }) {
   const sameAsWeakest = strongest.key === weakest.key;
   return (
     <div className="s">
-      <div className={`ability ability-${strongest.key}`} aria-hidden="true">
-        <span className={`skill-icon skill-${strongest.key}`}/>
-        <i/><i/><i/>
-      </div>      <p className="eyebrow rise">Your edge is</p>
+      <SkillEvolution skill={strongest.key}/>
+      <p className="eyebrow rise">Your edge is</p>
       <h2 className="headline rise d1" style={{ marginTop: 8, fontSize: 'clamp(48px, 16vw, 64px)' }}>
         <span className="red">{strongest.label}</span>
       </h2>
       <p className="body rise d2" style={{ marginTop: 10 }}>
         {strongest.percentile != null
-          ? <>Top <b className="red-ink">{topShare(strongest.percentile)}%</b> of the circuit for {strongest.blurb}.</>
+          ? <>
+            <span className="edge-percentile" aria-hidden="true">
+              Top <AnimatedMark value={strongest.percentile} format={topShare} selector=".edge-percentile"/>%
+            </span>
+            <span className="sr-only">Top {topShare(strongest.percentile)}% </span>
+            <span className="edge-share">of the circuit for {strongest.blurb}.</span>
+          </>
           : <>Your strongest mark against the circuit: {strongest.blurb}.</>}
       </p>
       {best && (
@@ -92,7 +98,7 @@ export function EdgeSlide({ slide }) {
 
       {!sameAsWeakest && (
         <div className="s-foot rise d5" style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
-          <p className="small" style={{ margin: 0 }}>Next to sharpen</p>
+          <p className="small" style={{ margin: 0 }}>Next upgrade</p>
           <p className="body" style={{ marginTop: 4 }}>
             <b style={{ color: 'var(--white)' }}>{weakest.label}</b>, {weakest.blurb}
             {weakest.percentile != null ? <> · {ordinal(weakest.percentile)} percentile</> : null}.
@@ -107,20 +113,20 @@ export function WinsSlide({ slide }) {
   const { rows, top, wonSpeeches, lostSpeeches } = slide.data;
   return (
     <div className="s">
-      <p className="eyebrow rise">When you win, it’s your</p>
-      <h2 className="headline rise d1" style={{ marginTop: 8 }}><span className="red">{top.label}</span> that jumps</h2>
+      <p className="eyebrow rise">What sets your wins apart?</p>
+      <h2 className="headline rise d1" style={{ marginTop: 8 }}><span className="red">{top.label}</span></h2>
       <p className="body rise d2" style={{ marginTop: 10 }}>
-        {fmt1(top.won)} in wins against {fmt1(top.lost)} in losses, out of {top.scale}.
+        {fmt1(top.won)} in wins vs {fmt1(top.lost)} in losses, out of {top.scale}.
       </p>
       <div className="matchup rise d3">
         <div className="match-head">
           <b>Wins ({wonSpeeches})</b><b>Losses ({lostSpeeches})</b>
         </div>
         {rows.map(r => (
-          <div key={r.key} className={r.key === top.key ? 'match-row largest' : 'match-row'}>
+          <div key={r.key} data-skill={r.key} className={r.key === top.key ? 'match-row largest' : 'match-row'}>
             <h3><span className={`skill-icon skill-${r.key}`} aria-hidden="true"/>{r.label}</h3>
             <strong>{fmt1(r.won)}</strong>
-            <span>{signed(r.won - r.lost)}</span>
+            <span className="mark-gap">{signed(r.won - r.lost)}</span>
             <strong>{fmt1(r.lost)}</strong>
           </div>
         ))}
@@ -132,73 +138,25 @@ export function WinsSlide({ slide }) {
 const SEAT = { 1: '1st speaker', 2: '2nd speaker', 3: '3rd speaker' };
 
 export function SeatSlide({ slide }) {
-  const { rows, best } = slide.data;
+  const { best } = slide.data;
+  const position = SEAT[best.position];
   return (
-    <div className="s">
-      <p className="eyebrow rise">You’re at your best as</p>
-      <h2 className="headline rise d1" style={{ marginTop: 8, fontSize: 'clamp(44px, 14vw, 56px)' }}>
-        <span className="red">{SEAT[best.position]}</span>
-      </h2>
-      <p className="body rise d2" style={{ marginTop: 10 }}>
-        {best.delta >= 0
-          ? <>{signed(best.delta)} above other {SEAT[best.position]}s on the circuit.</>
-          : <>Closest to the circuit’s {SEAT[best.position]}s.</>}
+    <div className="s seat-story">
+      <p className="eyebrow">You’re at your best as</p>
+      <h2 className="headline red">{position}</h2>
+      <div className="seat-stage">
+        <Student pose={best.position}/>
+        <div className="speaker-podium">
+          <strong>{fmt1(best.total)}</strong>
+          <span>{best.speeches} {best.speeches === 1 ? 'speech' : 'speeches'}</span>
+        </div>
+      </div>
+      <p className="body seat-comparison">
+        {best.delta === 0 ? 'You matched the circuit average' : (
+          <><b>{signed(best.delta)}</b> points {best.delta > 0 ? 'above' : 'below'} the circuit average</>
+        )} for this position.
       </p>
-      <div className="lineup rise d3" style={{ "--seats": rows.length }}>
-        {rows.map(r => (
-          <div key={r.position} className={r.position === best.position ? 'lead' : ''} style={{ "--slot": rows.indexOf(r) }}>
-            <div className="seat-stage"><Student pose={r.position}/></div>
-            <b>{SEAT[r.position]}</b>
-            <strong>{fmt1(r.total)}</strong>
-            <span>{r.speeches} speeches</span>
-          </div>
-        ))}
-      </div>
-      <p className="small">Average of content, style and strategy per seat, prelims only.</p>
-    </div>
-  );
-}
-
-function Spark({ points, color }) {
-  const W = 300;
-  const H = 52;
-  const vals = points.map((p) => p.value);
-  const lo = Math.min(...vals);
-  const hi = Math.max(...vals);
-  const x = (i) => 3 + (i * (W - 6)) / Math.max(points.length - 1, 1);
-  const y = (v) => 3 + (1 - (v - lo) / (hi - lo || 1)) * (H - 6);
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" shapeRendering="crispEdges">
-      <polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")} stroke={color} strokeWidth="3" fill="none" pathLength="1" className="trail-line"/>
-      {points.map((p, i) => (
-        <rect key={i} style={{ "--point-time": (.5 + i * 1.35 / Math.max(1, points.length - 1)) + "s" }} x={x(i) - 3} y={y(p.value) - 3} width="6" height="6" fill={i === points.length - 1 ? 'var(--white)' : color} />
-      ))}
-    </svg>
-  );
-}
-
-export function GrowthSlide({ slide }) {
-  const { series, top, from, to } = slide.data;
-  const grew = top.rise > 0;
-  return (
-    <div className="s">
-      <p className="eyebrow rise">From {from} to {to}</p>
-      <h2 className="headline rise d1" style={{ marginTop: 8 }}>
-        {grew ? <>Your <span className="red">{top.label}</span> grew the most</> : 'You held your level'}
-      </h2>
-      <div className="stat-rows rise d2" style={{ marginTop: 28 }}>
-        {series.map((s) => (
-          <div key={s.key} className="stat-row trail" data-gold={s.key === top.key}>
-            <span className="k" style={{ minWidth: 80 }}>{s.label}</span>
-            <i className="season-line" aria-hidden="true"/>
-            <Spark points={s.points} color="currentColor" />
-            <span className="v" style={{ fontSize: 18 }}>
-              {fmt1(s.first)} → <span className={s.key === top.key ? 'red' : undefined}><AnimatedMark value={s.last} format={fmt1} selector=".season-line" sample={t => s.points[Math.round(t * (s.points.length - 1))].value}/></span>
-            </span>
-          </div>
-        ))}
-      </div>
-      <p className="small s-foot">Each square is a tournament, oldest on the left. Content and style are out of 40, strategy out of 20.</p>
+      <p className="small">Average speaker score in preliminary rounds.</p>
     </div>
   );
 }
@@ -209,15 +167,15 @@ export function LeagueSlide({ slide }) {
   const share = schoolTotal > 0 ? Math.round((100 * points) / schoolTotal) : null;
   return (
     <div className="s" style={{ "--entries": entries.length }}>
-      <p className="eyebrow rise">For {school} you earned</p>
+      <p className="eyebrow rise">{school}</p>
       <div className="hero-num rise d1">
         <span className="big-num"><AnimatedMark value={points} format={fmtMark} sample={t => entries.slice(0, Math.floor(t * entries.length)).reduce((sum, entry) => sum + entry.points, 0)}/></span>
-        <span className="unit">league pts</span>
+        <span className="unit">League points</span>
       </div>
-      <p className="body rise d2" style={{ marginTop: 8 }}>
-        {share != null && <>That’s <b className="red-ink">{share}%</b> of the school’s {fmtMark(schoolTotal)}. </>}
-        {school} finished {ordinal(schoolRank)} of {schools} in the {season} Schools League.
-      </p>
+      {share != null && <p className="body league-share">
+        You earned <b className="red-ink">{share}%</b> of your school’s {fmtMark(schoolTotal)} points.
+      </p>}
+      <p className="school-rank"><b>{ordinal(schoolRank)}</b> of {schools} schools <span>· {season}</span></p>
       <div className="league-board" style={{ "--entries": entries.length }}>
         {entries.map((e, i) => (
           <div key={i} className="league-stamp" style={{ "--stamp": i }}>
@@ -229,7 +187,7 @@ export function LeagueSlide({ slide }) {
           </div>
         ))}
       </div>
-      <p className="small s-foot">Knockout points from the out-rounds your team reached. Hosting points belong to the school.</p>
+      <p className="small s-foot">You earned points in knockout rounds. Hosting points go to your school.</p>
     </div>
   );
 }
@@ -256,10 +214,10 @@ export function ThemeSlide({ slide }) {
     <div className="s">
       <p className="eyebrow">Top themes by win rate</p>
       <div className="theme-leader">
-      <div className="theme-banner rise d2">
+      <div className="theme-banner">
         <svg viewBox="0 0 64 56" shapeRendering="crispEdges" aria-hidden="true">
           <path fill="#6e3351" d="M1 52h62v2H1zM6 48h52v3H6z"/>
-          <path fill="#ffca5b" d="M23 2h5v4h-5zM24 6h3v40h-3zM17 46h17v3H17z"/>
+          <path className="theme-pole" fill="#ffca5b" d="M23 2h5v4h-5zM24 6h3v40h-3zM17 46h17v3H17z"/>
           <g className="flag-cloth">
           <path fill="#ffc453" d="M27 7h12v3h12v-2h9v19H49v3H37v-3H27z"/>
           <path fill="#ffe7a4" d="M27 7h12v3h12v-2h9v3h-9v2H39v-3H27z"/>
@@ -274,14 +232,14 @@ export function ThemeSlide({ slide }) {
         <Student pose={2}/>
       </div>
         <div>
-          <h2 className="headline">{top[0].label}</h2>
-          <span className="big-num">{top[0].percent}%</span>
+          <h2 className={top[0].label.length > 10 ? 'headline long-theme' : 'headline'}>{top[0].label}</h2>
+          <span className="big-num theme-rate"><AnimatedMark value={top[0].percent} format={Math.round} selector=".theme-rate"/>%</span>
         </div>
       </div>
       <ol className="theme-ranks" start={2}>
         {top.slice(1).map((theme, i) => (
           <li key={theme.label}>
-            <span>{i + 2}. {theme.label}</span>
+            <span><b className="theme-place">{i + 2}</b> {theme.label}</span>
             <strong>{theme.percent}%</strong>
           </li>
         ))}

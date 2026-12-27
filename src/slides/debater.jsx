@@ -22,7 +22,7 @@ export function WelcomeSlide({ slide }) {
         <div><div className="px" style={{ fontSize: 40 }}>{rounds}</div><div className="small">rounds</div></div>
       </div>
       <p className="body s-foot rise d4" style={{ position: 'relative', maxWidth: 220 }}>
-        Here’s what the tab room saw. Tap the right side to move on.
+        The tab room remembers. <span className="advance-hint" aria-hidden="true">▸</span>
       </p>
     </div>
   );
@@ -41,7 +41,10 @@ export function RoundsSlide({ slide }) {
     const marker = container.querySelector('[data-marker]');
     const animations = [];
     const duration = Math.min(1100, total * 48);
-    const delay = 100;
+    const delay = section.dataset.effect === 'handoff' ? 285 : 100;
+    const comparison = container.querySelector('.activity-pct');
+    counter.textContent = '0';
+    if (comparison) comparison.textContent = '0%';
     cells.forEach((cell, i) => {
       animations.push(cell.animate([
         { transform: 'scale(.32)', opacity: 0 },
@@ -64,7 +67,11 @@ export function RoundsSlide({ slide }) {
       }
       if (!paused) elapsed += now - last;
       last = now;
-      counter.textContent = Math.min(total, Math.max(0, Math.floor((elapsed - delay - 300) * total / duration) + 1)) || '0';
+      counter.textContent = Math.min(total, Math.max(0, Math.floor((elapsed - delay - 140) * total / duration) + 1)) || '0';
+      if (comparison) {
+        const t = Math.min(1, Math.max(0, (elapsed - delay - duration) / 650));
+        comparison.textContent = Math.round(slide.data.percentile * (1 - (1 - t) ** 2)) + '%';
+      }
       if (elapsed < delay + duration + 700) frame = requestAnimationFrame(count);
     }
     if (total) frame = requestAnimationFrame(count);
@@ -73,13 +80,13 @@ export function RoundsSlide({ slide }) {
       animations.forEach(animation => animation.cancel());
       counter.textContent = total;
     };
-  }, [total]);
+  }, [total, slide.data.percentile]);
   const { prelims, elims, tournaments, percentile, field } = slide.data;
   return (
     <div className="s" ref={root}>
       <p className="eyebrow rise">This season you debated</p>
       <div className="hero-num rise d1">
-        <span className="big-num">{prelims + elims}</span>
+        <span className="big-num" style={{ minWidth: String(prelims + elims).length * .48 + 'em', textAlign: 'center' }}>{prelims + elims}</span>
         <span className="unit">rounds</span>
       </div>
       <div style={{ marginTop: 28 }}>
@@ -91,16 +98,16 @@ export function RoundsSlide({ slide }) {
       <div className="legend" style={{ marginTop: 12 }}>
         <span><span className="sw" style={{ background: 'var(--white)' }} />{prelims} prelims</span>
         <span><span className="sw" style={{ background: 'var(--red)' }} />{plural(elims, 'out-round')}</span>
-        <span style={{ marginLeft: 'auto' }}>{plural(tournaments, 'tournament')}</span>
+        <span>{plural(tournaments, 'tournament')}</span>
       </div>
       {percentile != null && (
         <div className="s-foot rise d4" style={{ borderTop: '1px solid var(--line)', paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span className="body">More rounds than</span>
-            <span className="px red" style={{ fontSize: 32 }}>{Math.round(percentile)}%</span>
+            <span className="body">You outpaced</span>
+            <span className="activity-pct red">{Math.round(percentile)}%</span>
           </div>
           <PercentileStrip value={percentile} label={`More active than ${Math.round(percentile)}% of debaters`} />
-          <span className="small">of {field} debaters on the 2026 circuit</span>
+          <span className="small">of the {field} debaters on the 2026 circuit</span>
         </div>
       )}
     </div>
@@ -155,7 +162,7 @@ function MinuteDrums({ total }) {
     }
     const drops = pieces.flatMap((piece, index) => {
       const bottom = Math.max(...piece.map(cell => cell.getBoundingClientRect().bottom));
-      const delay = 120 + index * 2440 / Math.max(1, pieces.length - 1);
+      const delay = (section.dataset.effect === 'handoff' ? 430 : 120) + index * 2440 / Math.max(1, pieces.length - 1);
       return piece.map(cell => {
         const animation = cell.animate([
           { transform: 'translateY(' + (top - bottom) + 'px)' },
@@ -214,10 +221,10 @@ export function MinutesSlide({ slide }) {
         <MinuteDrums total={total}/>
         <span className="unit">min</span>
       </div>
-      <p className="body rise d2" style={{ marginTop: 8 }}>
+      <p className="body minute-total" style={{ marginTop: 8 }}>
         That’s {hours > 0 ? `${plural(hours, 'hour')} ${mins ? `${mins} min` : ''}` : `${mins} min`} across {plural(speeches, 'speech', 'speeches')}.
       </p>
-      <div style={{ marginTop: 24 }}>
+      <div className="minute-grid">
         <CellGrid
           columns={14}
           gap={3}
@@ -229,7 +236,7 @@ export function MinutesSlide({ slide }) {
         <span><span className="sw" style={{ background: 'var(--white)' }} />{prelim} min in prelims</span>
         {elim > 0 && <span><span className="sw" style={{ background: 'var(--red)' }} />{elim} in out-rounds</span>}
       </div>
-      <p className="small" style={{ marginTop: 8 }}>One square is one minute. Substantives count as 7, replies as 4.</p>
+      <p className="small" style={{ marginTop: 8 }}>One block per minute. Main speeches count for 7 minutes, replies for 4.</p>
     </div>
   );
 }
@@ -302,7 +309,7 @@ function Climber({ reached }) {
       });
     };
     const position = step => ({
-      x: step.parentElement.offsetLeft - end.parentElement.offsetLeft,
+      x: step.parentElement.offsetLeft - end.parentElement.offsetLeft + (step.offsetWidth - end.offsetWidth) / 2,
       y: end.offsetHeight - step.offsetHeight,
     });
     const first = position(steps[0]);
@@ -320,8 +327,13 @@ function Climber({ reached }) {
       pose(start + 285, to.x, to.y, i === reached ? 3 : 2);
       pose(start + 360, to.x, to.y);
     }
-    const walk = runner.animate(frames, { duration, fill: 'backwards' });
-    const pause = () => stairs.closest('.stage').querySelector('.progress.paused') ? walk.pause() : walk.play();
+    const delay = stairs.closest('.slide-area').dataset.effect === 'handoff' ? 360 : 0;
+    const walk = runner.animate(frames, { duration, delay, fill: 'backwards' });
+    const pause = () => {
+      if (walk.playState === 'finished') return;
+      if (stairs.closest('.stage').querySelector('.progress.paused')) walk.pause();
+      else walk.play();
+    };
     const observer = new MutationObserver(pause);
     observer.observe(stairs.closest('.stage').querySelector('.progress'), { attributes: true, attributeFilter: ['class'] });
     return () => { observer.disconnect(); walk.cancel(); };
@@ -387,12 +399,12 @@ export function RankSlide({ slide }) {
   const pct = percentile ?? (ranked ? 100 * (1 - (rank - 1) / ranked) : null);
   return (
     <div className="s">
-      <p className="eyebrow rise">Across the whole circuit you are the</p>
+      <p className="eyebrow rise">You ranked</p>
       <div className="hero-num rise d1">
         <span className="big-num"><RankNumber value={rank} start={ranked}/></span>
       </div>
       <p className="body rise d2" style={{ marginTop: 8 }}>
-        best speaker of {ranked}{pct != null && <> · <b className="red-ink">top {topShare(pct)}%</b></>}
+        out of {ranked} speakers{pct != null && <> · <b className="red-ink">top {topShare(pct)}%</b></>}
       </p>
       {pct != null && (
         <div className="rise d3" style={{ marginTop: 28 }}>
@@ -417,14 +429,17 @@ export function RankSlide({ slide }) {
 export function ProgressSlide({ slide, actions }) {
   const { points, bestSpeech } = slide.data;
   const change = points[points.length - 1].value - points[0].value;
+  const magnitude = fmt1(Math.abs(change));
   return (
     <div className="s">
-      <p className="eyebrow rise">From your first tournament to your last</p>
+      <p className="eyebrow rise">First tournament to last</p>
       <div className="hero-num rise d1">
         <span className="big-num" style={{ color: change >= 0 ? 'var(--white)' : 'var(--muted)' }}>{signed(change)}</span>
       </div>
       <p className="body rise d2" style={{ marginTop: 6 }}>
-        {change > 0.4 ? 'Your speaker scores climbed all season.' : change < -0.4 ? 'A tougher back half. The scores will follow the work.' : 'Steady all season.'}
+        {Math.abs(change) > 0.4
+          ? `Your average ${change > 0 ? 'rose' : 'fell'} by ${magnitude} ${magnitude === '1.0' ? 'point' : 'points'}.`
+          : 'You finished close to where you started.'}
       </p>
       <div className="rise d3" style={{ marginTop: 18 }}>
         <StepChart onInspect={actions.onInspect} points={points} label={`Average speaker score per tournament: ${points.map((p) => `${p.label} ${p.value}`).join(', ')}`} />

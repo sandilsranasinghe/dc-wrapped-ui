@@ -10,6 +10,7 @@ import { ErrorScreen, Landing, NotEligible, SignIn } from './screens';
 import { SLIDES } from './slides/registry';
 import './slides/slides.css';
 import './arcade.css';
+import './slides/patterns.css';
 import { NavBar, ProgressSegments, SlideMeta } from './ui/Chrome';
 
 const VIEWS = ['home', 'email', 'slideshow', 'not-eligible', 'error', 'quiz', 'personalities'];
@@ -221,7 +222,13 @@ const HOLD_MS = 250; // a press longer than this is a hold (pause), not a tap
 function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
   const { slides } = wrapped;
   const [index, setIndex] = useState(Math.min(startAt, wrapped.slides.length - 1));
-  const [paused, setPaused] = useState(false);
+  const [pauseReason, setPauseReason] = useState(null);
+  const paused = pauseReason !== null;
+  const togglePause = useCallback(() => setPauseReason(reason => reason ? null : 'manual'), []);
+  const changeSlide = useCallback(target => {
+    setPauseReason(reason => reason === 'inspect' ? null : reason);
+    setIndex(target);
+  }, []);
   const [holding, setHolding] = useState(false);
   const [toast, setToast] = useState(null);
   const remaining = useRef(SLIDE_DURATION);
@@ -229,12 +236,13 @@ function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
 
   const slide = slides[index];
   const entry = SLIDES[slide.type];
+  const pattern = entry?.pattern ?? 'scanlines';
   const duration = slide.duration ?? SLIDE_DURATION;
   const held = Boolean(slide.hold);
   const atEnd = index === slides.length - 1;
 
   const story = useRef(null);
-  const { move, transition } = useStoryTransition(slides, Math.min(startAt, slides.length - 1), setIndex, story);
+  const { move, transition } = useStoryTransition(slides, Math.min(startAt, slides.length - 1), changeSlide, story, pauseReason === 'manual');
   const next = useCallback(() => move((i) => Math.min(i + 1, slides.length - 1)), [move, slides.length]);
   const prev = useCallback(() => move((i) => Math.max(i - 1, 0)), [move]);
   const jump = useCallback((i) => move(Math.max(0, Math.min(i, slides.length - 1))), [move, slides.length]);
@@ -244,7 +252,7 @@ function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
     // A paused jump should show the complete chart, even before playback resumes.
     if (paused && story.current) {
       for (const animation of story.current.getAnimations({ subtree: true })) {
-        if (['draw-steps', 'reveal-score', 'fill-meter', 'trace'].includes(animation.animationName)
+        if (['draw-steps', 'reveal-score', 'trace'].includes(animation.animationName)
           && animation.currentTime === 0) animation.finish();
       }
     }
@@ -272,12 +280,12 @@ function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
       else if (e.key === 'ArrowLeft') prev();
       else if (e.key === ' ' && !e.target.closest?.('button, a')) {
         e.preventDefault();
-        setPaused((p) => !p);
+        togglePause();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [next, prev]);
+  }, [next, prev, togglePause]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -311,23 +319,30 @@ function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
     setHolding(false);
   };
 
-  const actions = { onInspect: () => setPaused(true), onStartQuiz, onHome, onJump: jump, toast: setToast, total: slides.length };
+  const actions = { onInspect: () => setPauseReason(reason => reason ?? 'inspect'), onStartQuiz, onHome, onJump: jump, toast: setToast, total: slides.length };
   const Component = entry?.Component;
+  const previousPattern = SLIDES[transition.from]?.pattern;
+  const changePattern = wrapped.role === 'debater' && !transition.static &&
+    previousPattern && previousPattern !== pattern;
 
   return (
     <div className="app">
       <main
-        className={`stage${entry?.grid ? ' grid-bg' : ''}`}
+        className="stage"
+        data-pattern={pattern}
         style={{ '--slide-duration': `${duration}ms` }}
         aria-roledescription="slideshow"
       >
         <ProgressSegments count={slides.length} current={index} paused={paused || holding} held={held} onJump={jump} />
+        {changePattern && (
+          <div key={slide.id} className="pattern-exit" data-pattern={previousPattern} aria-hidden="true" />
+        )}
         <SlideMeta label={slide.label} index={index} total={slides.length} onHome={onHome} />
         <section
           className={`slide-area arcade-${slide.type}`}
           ref={story}
           data-motion={!transition.static && !document.documentElement.classList.contains("still") && !matchMedia("(prefers-reduced-motion: reduce)").matches}
-          data-static={transition.static} data-effect={transition.effect} data-direction={transition.direction}
+          data-static={transition.static} data-effect={transition.static ? undefined : transition.effect} data-direction={transition.direction}
           aria-live="polite"
           aria-label={`${slide.label}, slide ${index + 1} of ${slides.length}`}
           onPointerDown={onPointerDown}
@@ -341,7 +356,7 @@ function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
           onPrev={prev}
           onNext={next}
           paused={paused}
-          onTogglePause={() => setPaused((p) => !p)}
+          onTogglePause={togglePause}
           atStart={index === 0}
           atEnd={atEnd}
           held={held}

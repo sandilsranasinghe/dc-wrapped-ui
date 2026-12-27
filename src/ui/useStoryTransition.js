@@ -1,5 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
+import { handoffs, movePiece } from './slideHandoffs';
+
 function effectFor(from, to) {
   const pair = [from, to];
   if (pair.includes('closing') || pair.includes('welcome') || pair.includes('judge-welcome')) return 'travel';
@@ -10,7 +12,7 @@ function effectFor(from, to) {
   return 'shutter';
 }
 
-export function useStoryTransition(slides, startAt, setIndex, story) {
+export function useStoryTransition(slides, startAt, setIndex, story, manuallyPaused) {
   const current = useRef(startAt);
   const [transition, setTransition] = useState({});
   useLayoutEffect(() => {
@@ -21,6 +23,8 @@ export function useStoryTransition(slides, startAt, setIndex, story) {
     if (!targets.length) return;
     const layer = document.createElement('div');
     layer.className = 'line-transfer';
+    // Keep the portrait's scoped styles while it shrinks towards the school.
+    if (transition.pair === 'debater-card/closing') layer.classList.add('arcade-debater-card');
     layer.setAttribute('aria-hidden', 'true');
     section.appendChild(layer);
     const fading = transition.dimmed.map(({ node, rect }) => {
@@ -31,40 +35,48 @@ export function useStoryTransition(slides, startAt, setIndex, story) {
       node.querySelectorAll('.skill-icon').forEach(icon => { icon.style.visibility = 'hidden'; });
       return node;
     });
-    fading.forEach(node => layer.appendChild(node));
-    const animations = transition.pieces.map(({ node, rect }, i) => {
-      const target = targets[i % targets.length].getBoundingClientRect();
-      const x = target.left - rect.left;
-      const y = target.top - rect.top;
-      const sx = target.width / Math.max(1, rect.width);
-      const sy = target.height / Math.max(1, rect.height);
+    if (fading.length) {
+      const echo = document.createElement('div');
+      echo.className = 's scoresheet-echo';
+      echo.append(...fading);
+      layer.appendChild(echo);
+    }
+    const split = transition.pair === 'seat/growth';
+    const pins = transition.pair === 'growth/league';
+    const pieces = split || (pins && targets.length > transition.pieces.length)
+      ? targets.map((_, i) => {
+        const source = transition.pieces[i % transition.pieces.length];
+        return { ...source, node: source.node.cloneNode(true) };
+      })
+      : transition.pieces;
+    const destinations = targets.map(target => target.getBoundingClientRect());
+    const animations = pieces.map(({ node, rect }, i) => {
+      const target = destinations[i % targets.length];
+      if (split) node.style.background = getComputedStyle(targets[i]).backgroundColor;
       Object.assign(node.style, {
         position: 'absolute', left: rect.left - area.left + 'px', top: rect.top - area.top + 'px',
         width: rect.width + 'px', height: rect.height + 'px', margin: '0',
         transformOrigin: 'top left', animation: 'none', opacity: 1,
       });
       layer.appendChild(node);
-      const baseline = transition.destination === '.trail svg';
-      const end = 'translate('+x+'px,'+(y + (baseline ? target.height : 0))+'px) scale('+sx+','+(baseline ? 3 / rect.height : sy)+')';
-      const frames = [
-        { transform: 'none' },
-        { transform: end, offset: .85 },
-        { transform: end, opacity: 0 },
-      ];
-      if (transition.destination === '.seat-stage') {
-        frames.splice(1, 0, { transform: 'translateY('+y+'px) scaleY(.13)', offset: .42 });
-      }
-      if (transition.destination === '.pixel-scene') {
-        frames[1].transform = frames[2].transform = end + ' scale(.05)';
-      }
-      return node.animate(frames, { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' });
+      return movePiece(transition.pair, node, rect, target, i, targets.length);
     });
+    if (pieces[0].node.matches('.evolved-skill')) {
+      animations.push(targets[0].animate([{ opacity: 0 }, { opacity: 1 }], {
+        delay: 350, duration: 110, fill: 'backwards',
+      }));
+      animations.push(targets[0].closest('h3').animate([
+        { filter: 'brightness(1)' }, { filter: 'brightness(1.6)' }, { filter: 'brightness(1)' },
+      ], { delay: 430, duration: 320 }));
+    }
     fading.forEach(node => animations.push(node.animate([
       { opacity: 1 }, { opacity: node.dataset.best === 'true' ? 1 : .16, offset: .35 }, { opacity: 0 },
     ], { duration: 420, fill: 'both' })));
     const control = section.parentElement.querySelector('.progress');
     const observer = new MutationObserver(() => {
-      animations.forEach(a => control.classList.contains('paused') ? a.pause() : a.play());
+      for (const a of animations) {
+        if (a.playState !== 'finished') control.classList.contains('paused') ? a.pause() : a.play();
+      }
     });
     observer.observe(control, { attributes: true, attributeFilter: ['class'] });
     Promise.all(animations.map(a => a.finished)).then(() => layer.remove()).catch(() => {});
@@ -116,6 +128,11 @@ export function useStoryTransition(slides, startAt, setIndex, story) {
         width: end.width + 'px', height: Math.min(12, end.height) + 'px',
         background: getComputedStyle(target).backgroundColor,
       };
+      if (target.matches('line')) {
+        // An SVG guide has a stroke, no box height or CSS background of its own.
+        dest.height = '3px';
+        dest.background = 'var(--red)';
+      }
       if (transition.lines.length > 1) {
         dest.width = end.width / transition.lines.length + 'px';
         dest.left = end.left - bounds.left + i * end.width / transition.lines.length + 'px';
@@ -135,15 +152,30 @@ export function useStoryTransition(slides, startAt, setIndex, story) {
         return;
       }
       const flat = { ...start, top: (from.bottom - bounds.top - 5) + 'px', height: '5px' };
+      if (from.marker != null) {
+        start.background = 'var(--white)';
+        flat.background = 'var(--gold)';
+        const dot = document.createElement('div');
+        layer.appendChild(dot);
+        const first = section.querySelector('.score-marker').getBoundingClientRect();
+        const at = (x, y) => ({ left: x - bounds.left - 5 + 'px', top: y - bounds.top - 5 + 'px',
+          width: '10px', height: '10px', background: 'var(--gold)' });
+        const arrive = at(first.left + first.width / 2, first.top + first.height / 2);
+        animations.push(dot.animate([
+          at(from.marker, from.top - 6), at(end.left + 14, end.top), arrive, { ...arrive, opacity: 0 },
+        ], { duration: 485, easing: 'ease-in-out', fill: 'both' }));
+      }
       const animation = line.animate([start, { ...flat, offset: .35 }, dest, { ...dest, opacity: 0 }], {
-        duration: 420, easing: 'ease-in-out', fill: 'both',
+        duration: transition.lines.length > 1 ? 560 : 420, easing: 'ease-in-out', fill: 'both',
       });
       animations.push(animation);
     });
     Promise.all(animations.map(animation => animation.finished)).then(() => layer.remove()).catch(() => {});
     const observer = new MutationObserver(() => {
       const paused = section.parentElement.querySelector('.progress.paused');
-      animations.forEach(animation => paused ? animation.pause() : animation.play());
+      for (const animation of animations) {
+        if (animation.playState !== 'finished') paused ? animation.pause() : animation.play();
+      }
     });
     observer.observe(section.parentElement.querySelector('.progress'), { attributes: true, attributeFilter: ['class'] });
     return () => {
@@ -180,7 +212,7 @@ export function useStoryTransition(slides, startAt, setIndex, story) {
     if (target === previous) return;
     current.current = target;
     const section = story.current;
-    const staticView = section?.parentElement.querySelector('.progress.paused') ||
+    const staticView = manuallyPaused ||
       document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ballot = !staticView && slides[previous].type === 'win-rate' && slides[target].type === 'theme'
       ? section.querySelector('.ballot') : null;
@@ -203,38 +235,35 @@ export function useStoryTransition(slides, startAt, setIndex, story) {
           return [point.x, point.y];
         });
       }
-      return { left: rect.left, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, color, path };
+      const marker = node.matches('.rank-track')
+        ? rect.left + rect.width * parseFloat(node.style.getPropertyValue('--position')) / 100 : null;
+      return { left: rect.left, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, color, path, marker };
     });
-    const transfers = {
-      'scoresheet/edge': ['.cat-row[data-best="true"] .skill-icon', '.ability .skill-icon'],
-      'edge/wins': ['.ability .skill-icon', '.match-row .skill-icon'],
-      'wins/seat': ['.match-row', '.seat-stage'],
-      'seat/growth': ['.seat-stage', '.trail svg'],
-      'growth/league': ['.trail rect', '.league-stamp .pin'],
-      'league/debater-card': ['.league-stamp', '.card .stat-row'],
-      'debater-card/closing': ['.card', '.pixel-scene'],
-    };
-    const transfer = !staticView && transfers[pair];
+    const transfer = !staticView && handoffs[pair];
     let destination = transfer?.[1];
-    const pieces = transfer && [...section.querySelectorAll(transfer[0])].map(el => {
-      const node = el.cloneNode(true);
-      const rect = el.getBoundingClientRect();
-      if (el.matches('.skill-icon')) {
-        node.style.backgroundColor = getComputedStyle(el).backgroundColor;
-        if (pair === 'edge/wins') destination = '.match-row .' + el.classList[1];
-      } else if (el.matches('rect, .seat-stage, .match-row')) {
-        const piece = document.createElement('span');
-        piece.style.background = el.matches('rect') ? getComputedStyle(el).fill : 'var(--gold)';
-        return { node: piece, rect };
-      }
-      if (el.matches('.card')) {
-        const canvases = node.querySelectorAll('canvas');
-        el.querySelectorAll('canvas').forEach((canvas, i) => canvases[i].getContext('2d').drawImage(canvas, 0, 0));
-      }
-      return { node, rect };
-    });
+    const pieces = transfer && [...section.querySelectorAll(transfer[0])]
+      .filter((_, i) => pair !== 'rounds/minutes' || i < 56)
+      .filter(el => !el.matches('.evolved-skill') || getComputedStyle(el).opacity !== '0')
+      .map(el => {
+        const node = el.cloneNode(true);
+        const rect = el.getBoundingClientRect();
+        if (el.matches('.skill-icon')) {
+          node.style.backgroundColor = getComputedStyle(el).backgroundColor;
+        } else if (el.matches('.evolved-skill')) {
+          destination = '.match-row .skill-' + el.dataset.skill;
+        } else if (el.matches('.arrow-tip, .speaker-podium, .mark-gap, .pop')) {
+          const piece = document.createElement('span');
+          piece.style.background = getComputedStyle(el).backgroundColor;
+          return { node: piece, rect };
+        }
+        if (el.matches('.card, .theme-banner')) {
+          const canvases = node.querySelectorAll('canvas');
+          el.querySelectorAll('canvas').forEach((canvas, i) => canvases[i].getContext('2d').drawImage(canvas, 0, 0));
+        }
+        return { node, rect };
+      });
     setTransition({
-      pieces, destination,
+      pieces, destination, pair, from: slides[previous].type,
       dimmed: transfer && pair === 'scoresheet/edge' ? [...section.querySelectorAll('.cat-row')].map(row => ({
         node: row.cloneNode(true), rect: row.getBoundingClientRect(),
       })) : [],
@@ -242,10 +271,10 @@ export function useStoryTransition(slides, startAt, setIndex, story) {
       target: route?.[1],
       static: Boolean(staticView),
       paper: ballot && { node: ballot.cloneNode(true), rect: ballot.getBoundingClientRect() },
-      effect: pieces?.length ? 'handoff' : lines?.length ? 'track' : ballot ? 'fold' : slides[target].type === 'rounds' ? 'shutter' : effectFor(slides[previous].type, slides[target].type),
+      effect: target < previous ? 'reverse' : pieces?.length ? 'handoff' : lines?.length ? 'track' : ballot ? 'fold' : slides[target].type === 'rounds' ? 'shutter' : effectFor(slides[previous].type, slides[target].type),
       direction: target > previous ? 'forward' : 'backward',
     });
     setIndex(target);
-  }, [setIndex, slides, story]);
+  }, [setIndex, slides, story, manuallyPaused]);
   return { move, transition };
 }
