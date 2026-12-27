@@ -372,7 +372,29 @@
 .minute-slot { display: block; height: .85em; width: .48em; overflow: hidden; text-align: center; }
 .minute-reel { display: flex; flex-direction: column; transform: translateY(calc(var(--digit) * -100% / 11)); }
 .minute-reel span { height: .85em; flex: none; }
-.arcade-minutes .s [role=img] > .pop { box-shadow: inset 0 2px #ffffff40, inset 0 -3px #5b233460; }
+.arcade-minutes .s [role=img] > .pop {
+  --edge-top: 1px;
+  --edge-left: 1px;
+  --edge-bottom: -2px;
+  --edge-right: -2px;
+  box-shadow:
+    inset var(--edge-left) 0 #fff4d134,
+    inset 0 var(--edge-top) #fff4d14a,
+    inset var(--edge-right) 0 #44243d4d,
+    inset 0 var(--edge-bottom) #44243d73;
+}
+.minute-grid { position: relative; padding-bottom: 5px; }
+.minute-grid::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: #302138;
+  box-shadow: inset 0 1px #695068, 0 2px #0a0710;
+}
+.arcade-minutes .s [role=img] { filter: drop-shadow(0 2px #08060ea6); }
 /* Results ballot */
 .slide-area:has(.ballot-story), .slide-area[data-effect="fold"] { position:relative; }
 .slide-area .ballot-story { justify-content:center; gap:12px; padding:10px 3px; text-align:center; }
@@ -967,8 +989,8 @@
   .arcade-minutes[data-effect="handoff"] .s > :is(.eyebrow,.legend,.small) {
     animation: ink-in .22s .22s backwards !important;
   }
-  .arcade-minutes[data-motion="true"] .minute-total { animation: ink-in .25s 3s backwards; }
-  .arcade-minutes[data-effect="handoff"] .minute-total { animation-delay: 3.31s; }
+  .arcade-minutes[data-motion="true"] .minute-total { animation: ink-in .25s 3.32s backwards; }
+  .arcade-minutes[data-effect="handoff"] .minute-total { animation-delay: 3.63s; }
   .flying-rounds > * { animation: fade-paper .14s both; }
   .grid-paper > span { animation: fade-paper .26s .06s both !important; }
   html:not(.still) .arcade-win-rate[data-effect="handoff"]:not([data-static="true"]) .ballot {

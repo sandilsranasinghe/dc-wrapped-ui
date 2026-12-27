@@ -121,9 +121,6 @@ function MinuteDrums({ total }) {
     const counter = ref.current;
     const section = counter.closest('.slide-area');
     const paused = () => section.parentElement.querySelector('.progress.paused');
-    if (paused() || document.documentElement.classList.contains('still')
-      || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
     const cells = [...section.querySelectorAll('.pop')];
     if (!cells.length) return;
     const reels = [...counter.querySelectorAll('.minute-reel')];
@@ -160,17 +157,52 @@ function MinuteDrums({ total }) {
         for (const group of band) if (group[i]) pieces.push(group[i]);
       }
     }
-    const drops = pieces.flatMap((piece, index) => {
-      const bottom = Math.max(...piece.map(cell => cell.getBoundingClientRect().bottom));
-      const delay = (section.dataset.effect === 'handoff' ? 430 : 120) + index * 2440 / Math.max(1, pieces.length - 1);
-      return piece.map(cell => {
-        const animation = cell.animate([
-          { transform: 'translateY(' + (top - bottom) + 'px)' },
-          { transform: 'translateY(0)' },
-        ], { delay, duration: 440, easing: 'cubic-bezier(.45,0,.85,.65)', fill: 'backwards' });
-        return { animation, landing: delay + 440 };
+    // Adjacent cells share a faint seam. The exposed edges carry the light.
+    pieces.forEach(piece => {
+      const positions = new Set(piece.map(cell => cells.indexOf(cell)));
+      piece.forEach(cell => {
+        const index = cells.indexOf(cell);
+        const left = index % 14 > 0 && positions.has(index - 1);
+        const right = index % 14 < 13 && positions.has(index + 1);
+        cell.style.setProperty('--edge-top', positions.has(index - 14) ? '0px' : '1px');
+        cell.style.setProperty('--edge-left', left ? '0px' : '1px');
+        cell.style.setProperty('--edge-right', right ? '0px' : '-2px');
+        cell.style.setProperty('--edge-bottom', positions.has(index + 14) ? '0px' : '-2px');
       });
     });
+    if (paused() || section.dataset.motion !== 'true') return;
+
+    const startDelay = section.dataset.effect === 'handoff' ? 430 : 120;
+    const drops = pieces.flatMap((piece, index) => {
+      const bottom = Math.max(...piece.map(cell => cell.getBoundingClientRect().bottom));
+      const last = index === pieces.length - 1;
+      const beat = index < 2 ? index * 290
+        : last ? 2630 : 530 + (index - 2) * 1840 / Math.max(1, pieces.length - 3);
+      const delay = startDelay + beat;
+      const duration = last ? 420 : 360;
+      const fall = 'translateY(' + (top - bottom - 2) + 'px)';
+      return piece.map(cell => {
+        const animation = cell.animate([
+          { transform: fall, opacity: 0, offset: 0 },
+          { transform: fall, opacity: 1, offset: .025, easing: 'cubic-bezier(.42,0,.85,.65)' },
+          { transform: 'translateY(0)', opacity: 1, offset: .78 },
+          { transform: 'translateY(1px)', filter: 'brightness(1.14)', offset: .86 },
+          { transform: 'translateY(0)', filter: 'brightness(1)', offset: 1 },
+        ], { delay, duration, fill: 'backwards' });
+        return { animation, landing: delay + duration * .78 };
+      });
+    }).sort((a, b) => a.landing - b.landing);
+    const finalLanding = drops.at(-1).landing;
+    const lock = grid.animate([
+      { filter: 'brightness(1)' },
+      { filter: 'brightness(1.12)', offset: .3 },
+      { filter: 'brightness(1)' },
+    ], { delay: finalLanding, duration: 170, fill: 'backwards' });
+    const settle = counter.animate([
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(1px)', offset: .35 },
+      { transform: 'translateY(0)' },
+    ], { delay: finalLanding, duration: 120, fill: 'backwards' });
 
     let frame;
     let landed = 0;
@@ -178,7 +210,7 @@ function MinuteDrums({ total }) {
     function render() {
       const time = Number(clock.currentTime);
       const freeze = paused();
-      for (const { animation } of drops) {
+      for (const animation of [...drops.map(drop => drop.animation), lock, settle]) {
         if (freeze && animation.playState === 'running') animation.pause();
         if (!freeze && animation.playState === 'paused') animation.play();
       }
@@ -192,13 +224,15 @@ function MinuteDrums({ total }) {
         const roll = Math.max(0, progress % place - place + 1);
         reel.style.transform = 'translateY(-' + (digit + roll) * 100 / 11 + '%)';
       });
-      if (landed < drops.length && clock.playState !== 'finished') frame = requestAnimationFrame(render);
+      if (lock.playState !== 'finished' && clock.playState !== 'idle') frame = requestAnimationFrame(render);
       else reels.forEach(reel => reel.style.removeProperty('transform'));
     }
     render();
     return () => {
       cancelAnimationFrame(frame);
       drops.forEach(({ animation }) => animation.cancel());
+      lock.cancel();
+      settle.cancel();
     };
   }, [total]);
 
@@ -227,14 +261,14 @@ export function MinutesSlide({ slide }) {
       <div className="minute-grid">
         <CellGrid
           columns={14}
-          gap={3}
-          groups={[{ count: prelim, color: 'var(--white)' }, { count: elim, color: 'var(--red)' }]}
+          gap={1}
+          groups={[{ count: prelim, color: '#e8d9b7' }, { count: elim, color: '#dc3549' }]}
           label={`${prelim} minutes in prelims, ${elim} in out-rounds`}
         />
       </div>
       <div className="legend s-foot">
-        <span><span className="sw" style={{ background: 'var(--white)' }} />{prelim} min in prelims</span>
-        {elim > 0 && <span><span className="sw" style={{ background: 'var(--red)' }} />{elim} in out-rounds</span>}
+        <span><span className="sw" style={{ background: '#e8d9b7' }} />{prelim} min in prelims</span>
+        {elim > 0 && <span><span className="sw" style={{ background: '#dc3549' }} />{elim} in out-rounds</span>}
       </div>
       <p className="small" style={{ marginTop: 8 }}>One block per minute. Main speeches count for 7 minutes, replies for 4.</p>
     </div>
