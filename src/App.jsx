@@ -73,6 +73,7 @@ export default function App() {
   }, []);
 
   const restart = useCallback(() => {
+    roleRef.current = null;
     setWrapped(null);
     setRole(null);
     setEmail('');
@@ -158,10 +159,23 @@ export default function App() {
     }
   };
 
-  const chooseRole = (r) => {
+  // Temporary preview entry while the email lookup screen is shelved.
+  const chooseRole = async (r) => {
+    roleRef.current = r;
     setRole(r);
     setFormError('');
-    go('email');
+    setStartAt(0);
+    try {
+      const sample = r === 'judge'
+        ? await import('./dev/sample-judge.json')
+        : await import('./dev/sample-debater.json');
+      if (roleRef.current !== r) return;
+      startSlideshow(structuredClone(sample.default));
+    } catch (error) {
+      console.error(error);
+      setProblem({ rateLimited: false });
+      go('error');
+    }
   };
 
   const startQuiz = () => go('quiz');

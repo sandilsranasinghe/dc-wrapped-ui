@@ -31,6 +31,7 @@ export function Landing({ onSelectRole, onStartQuiz, onViewSavedResults, hasSave
         Your season in rounds, speeches and scores. Pick how you played this year.
       </p>
       <div className="rise d3" style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 20 }}>
+        <p className="small" style={{ margin: 0 }}>Preview with sample tournament data</p>
         <button type="button" className="cta" onClick={() => onSelectRole('debater')}><span>I debated</span><Arrow /></button>
         <button type="button" className="ghost" onClick={() => onSelectRole('judge')}><span>I judged</span><Arrow /></button>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
