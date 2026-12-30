@@ -1,8 +1,9 @@
+import { NumberText } from '../ui/NumberText';
 import { ClassroomScene } from '../ui/ClassroomScene';
 import { useLayoutEffect, useRef } from 'react';
 import { RankNumber } from '../ui/RankNumber';
 import { CellGrid, PercentileStrip, StepChart } from '../ui/Charts';
-import { Medal, Student } from '../ui/Arcade';
+import { Medal } from '../ui/Arcade';
 
 import {
   FINISH_LABEL, fmt1, ordinal, plural, roundLabel, signed, topShare, tournamentShort,
@@ -97,9 +98,9 @@ export function RoundsSlide({ slide }) {
         />
       </div>
       <div className="legend" style={{ marginTop: 12 }}>
-        <span><span className="sw" style={{ background: 'var(--white)' }} />{prelims} prelims</span>
-        <span><span className="sw" style={{ background: 'var(--red)' }} />{plural(elims, 'out-round')}</span>
-        <span>{plural(tournaments, 'tournament')}</span>
+        <span><span className="sw" style={{ background: 'var(--white)' }} /><NumberText>{prelims}</NumberText> prelims</span>
+        <span><span className="sw" style={{ background: 'var(--red)' }} /><NumberText>{plural(elims, 'out-round')}</NumberText></span>
+        <span><NumberText>{plural(tournaments, 'tournament')}</NumberText></span>
       </div>
       {percentile != null && (
         <div className="s-foot rise d4" style={{ borderTop: '1px solid var(--line)', paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -108,7 +109,7 @@ export function RoundsSlide({ slide }) {
             <span className="activity-pct red">{Math.round(percentile)}%</span>
           </div>
           <PercentileStrip value={percentile} label={`More active than ${Math.round(percentile)}% of debaters`} />
-          <span className="small">of the {field} debaters on the 2026 circuit</span>
+          <span className="small">of the <NumberText>{field}</NumberText> debaters on the <NumberText>2026</NumberText> circuit</span>
         </div>
       )}
     </div>
@@ -248,21 +249,20 @@ export function MinutesSlide({ slide }) {
         <span className="unit">min</span>
       </div>
       <p className="body minute-total" style={{ marginTop: 8 }}>
-        That’s {hours > 0 ? `${plural(hours, 'hour')} ${mins ? `${mins} min` : ''}` : `${mins} min`} across {plural(speeches, 'speech', 'speeches')}.
+        That’s <NumberText>{hours > 0 ? `${plural(hours, 'hour')} ${mins ? `${mins} min` : ''}` : `${mins} min`}</NumberText> across <NumberText>{plural(speeches, 'speech', 'speeches')}</NumberText>.
       </p>
       <div className="minute-grid">
         <CellGrid
           columns={14}
           gap={1}
           groups={[{ count: prelim, color: '#fffdff' }, { count: elim, color: '#fe546f' }]}
-          label={`${prelim} minutes in prelims, ${elim} in out-rounds`}
+          label={`${prelim} minutes in prelims, $<NumberText>{elim}</NumberText> in out-rounds`}
         />
       </div>
       <div className="legend s-foot">
-        <span><span className="sw" style={{ background: '#fffdff' }} />{prelim} min in prelims</span>
-        {elim > 0 && <span><span className="sw" style={{ background: '#fe546f' }} />{elim} in out-rounds</span>}
+        <span><span className="sw" style={{ background: '#fffdff' }} /><NumberText>{prelim}</NumberText> min in prelims</span>
+        {elim > 0 && <span><span className="sw" style={{ background: '#fe546f' }} /><NumberText>{elim}</NumberText> in out-rounds</span>}
       </div>
-      <p className="small" style={{ marginTop: 8 }}>One block per minute. Main speeches count for 7 minutes, replies for 4.</p>
     </div>
   );
 }
@@ -286,24 +286,28 @@ export function WinRateSlide({ slide }) {
         <div className="ballot-rate">
           <span className="big-num">{Math.round(prelim.rate)}<small>%</small></span>
           <span>of prelims won</span>
+          <span className="prelim-total"><NumberText>{prelim.wins + prelim.losses}</NumberText> prelims</span>
         </div>
         <div className="ink-area">
           <div className="impression">
             <svg viewBox="0 0 12 10" width="16" aria-hidden="true"><path fill="currentColor" d="M0 4h3v2h2V4h2V2h2V0h3v3h-2v2H8v2H6v2H3V7H0z"/></svg>
-            {prelim.wins} {prelim.wins === 1 ? 'win' : 'wins'} / {prelim.wins + prelim.losses} prelims
+            <NumberText>{prelim.wins}</NumberText> {prelim.wins === 1 ? 'win' : 'wins'}
           </div>
           <div className="rubber-stamp" aria-hidden="true"/>
         </div>
+      </article></div>
         <div className="ballot-strips">
           {Object.entries({ Proposition: prop, Opposition: opp }).map(([name, side]) => (
             <div key={name}>
               <span className={better === name ? 'stronger' : ''}>{name}</span>
-              <b>{side.wins}–{side.losses}</b>
+              <b>{side.wins} <small>{side.wins === 1 ? 'win' : 'wins'}</small></b>
+              <span className="side-win-pixels" aria-hidden="true">
+                {Array.from({ length: side.wins }, (_, i) => <i key={i} style={{ '--win-delay': (1.15 + i * .065 + (name === 'Opposition' ? .15 : 0)) + 's' }}/>)}
+              </span>
             </div>
           ))}
         </div>
-      </article></div>
-      {percentile != null && <p className="body">A better record than <b className="red-ink">{Math.round(percentile)}%</b> of the circuit.</p>}
+      {percentile != null && <p className="body">A better record than <b className="red-ink"><NumberText>{Math.round(percentile) + '%'}</NumberText></b> of the circuit.</p>}
       {better && <p className="small rise d4" style={{ marginTop: 10 }}>You’re stronger on {better}.</p>}
       {elim.wins + elim.losses > 0 && (
         <div className="stat-row rise d5">
@@ -318,55 +322,86 @@ export function WinRateSlide({ slide }) {
 const LADDER = ['octo', 'quarter', 'semi', 'finalist', 'champion'];
 const LADDER_LABEL = { octo: 'Octo', quarter: 'Quarter', semi: 'Semi', finalist: 'Final', champion: 'Win' };
 
-function Climber({ reached }) {
+const hop = 490;
+const landing = i => 420 + hop * i;
+
+function Award({ finish }) {
+  if (finish === 'semi') return <Medal finish={finish}/>;
+  return <svg viewBox="0 0 24 24" shapeRendering="crispEdges">
+    {finish === 'champion' ? <>
+      <path fill="#cc622d" d="M1 6h3v3h3v2h2V7h2V3h2v4h2v4h2V9h3V6h3v7h-2v8H3v-8H1z"/>
+      <path fill="#ffd080" d="M1 5h3v3h3v2h2V6h2V2h2v4h2v4h2V8h3V5h3v6h-2v5H3v-5H1zM3 17h18v2H3z"/>
+      <path fill="#fffbd6" d="M1 5h3v3H1zM11 2h2v4h-2zM20 5h3v3h-3zM4 17h6v1H4z"/>
+      <path fill="#df0772" d="M11 10h2v1h1v3h-1v1h-2v-1h-1v-3h1z"/>
+    </> : finish === 'finalist' ? <>
+      <path fill="none" stroke="#aca6de" strokeWidth="2" d="M6 5H2v5h2v2h4M18 5h4v5h-2v2h-4"/>
+      <path fill="#dadbff" d="M5 2h14v8h-2v3h-3v2h-1v4h4v2H7v-2h4v-4h-1v-2H7v-3H5z"/>
+      <path fill="#fff" d="M5 2h14v2H5zM7 5h2v5H7z"/>
+      <path fill="#8177ae" d="M16 5h3v5h-2v3h-3v-2h2zM6 21h12v2H6z"/>
+    </> : <>
+      <path fill="#df0772" d="M6 10h12v13l-6-4-6 4z"/>
+      <path fill={finish === 'quarter' ? '#01cbcf' : '#ac92ff'} d="M8 1h8v2h3v3h2v8h-2v3H5v-3H3V6h2V3h3z"/>
+      <path fill="ivory" d="M11 4h2v3h2v1h2v2h-2v1h-2v3h-2v-3H9v-1H7V8h2V7h2z"/>
+    </>}
+  </svg>;
+}
+
+function Climber({ reached, finish }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
-    const runner = ref.current;
-    const stairs = runner.closest('.stairs');
-
-    const steps = [...stairs.querySelectorAll('.block')].slice(0, reached + 1);
+    const token = ref.current;
+    const slide = token.closest('.slide-area');
+    if (slide.dataset.motion !== 'true') return;
+    const steps = [...token.closest('.stairs').querySelectorAll('.block')];
+    const delay = ['handoff', 'gust'].includes(slide.dataset.effect) ? 360 : 0;
     const end = steps[reached];
-    runner.style.bottom = (runner.parentElement.offsetHeight - end.offsetTop) + "px";
-    if (!stairs.closest('.slide-area').matches('[data-motion="true"]')) return;
-    const duration = reached * 360 + 360;
+    const stride = steps[1].parentElement.offsetLeft - steps[0].parentElement.offsetLeft;
+    const duration = landing(reached) + 200;
     const frames = [];
-    const pose = (time, x, y, bend = 0) => {
-      frames.push({
-        offset: time / duration,
-        transform: 'translate(' + x + 'px,' + y + 'px) scaleY(' + (1 - bend / runner.offsetHeight) + ')',
-      });
-    };
-    const position = step => ({
-      x: step.parentElement.offsetLeft - end.parentElement.offsetLeft + (step.offsetWidth - end.offsetWidth) / 2,
-      y: end.offsetHeight - step.offsetHeight,
-    });
-    const first = position(steps[0]);
-    pose(0, first.x, first.y);
-    pose(260, first.x, first.y);
-    for (let i = 1; i <= reached; i++) {
-      const from = position(steps[i - 1]);
-      const to = position(steps[i]);
-      const start = 260 + (i - 1) * 360;
-      const distance = to.x - from.x;
-      pose(start + 55, from.x + distance * .16, from.y, 1);
-      pose(start + 125, from.x + distance * .36, from.y + (to.y - from.y) * .62);
-      pose(start + 205, from.x + distance * .65, to.y - 3);
-      pose(start + 255, from.x + distance * .87, to.y);
-      pose(start + 285, to.x, to.y, i === reached ? 3 : 2);
-      pose(start + 360, to.x, to.y);
+    function pose(ms, step, lift, squash = 1) {
+      const dx = (step - reached) * stride;
+      const dy = end.offsetHeight - steps[Math.floor(step)].offsetHeight - lift;
+      frames.push({offset: ms / duration, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (2 - squash) + ',' + squash + ')'});
     }
-    const delay = ['handoff', 'gust'].includes(stairs.closest('.slide-area').dataset.effect) ? 360 : 0;
-    const walk = runner.animate(frames, { duration, delay, fill: 'backwards' });
-    const pause = () => {
+    pose(0, 0, 44);
+    pose(220, 0, 44);
+    pose(320, 0, 33, 1.08);
+    for (let i = 0; i <= reached; i++) {
+      const time = landing(i);
+      pose(time, i, 0);
+      pose(time + 42, i, 0, .73);
+      pose(time + 100, i, 0, 1.05);
+      if (i === reached) break;
+      pose(time + 140, i, 0, .88);
+      const rise = steps[i + 1].offsetHeight - steps[i].offsetHeight;
+      for (let n = 1; n < 16; n++) {
+        const t = n / 16;
+        pose(time + 140 + 350 * t, i + t, rise * t + 164 * t * (1 - t), 1 + .14 * Math.abs(2*t - 1));
+      }
+    }
+    pose(duration, reached, 0);
+    const walk = token.querySelector('.orb').animate(frames, {duration, delay, fill:'backwards'});
+    const progress = slide.closest('.stage').querySelector('.progress');
+    const sync = () => {
       if (walk.playState === 'finished') return;
-      if (stairs.closest('.stage').querySelector('.progress.paused')) walk.pause();
+      if (progress.classList.contains('paused')) walk.pause();
       else walk.play();
     };
-    const observer = new MutationObserver(pause);
-    observer.observe(stairs.closest('.stage').querySelector('.progress'), { attributes: true, attributeFilter: ['class'] });
+    const observer = new MutationObserver(sync);
+    observer.observe(progress, {attributes:true, attributeFilter:['class']});
+    sync();
     return () => { observer.disconnect(); walk.cancel(); };
   }, [reached]);
-  return <span ref={ref} className="climber"><Student/></span>;
+  return <span className="stage-token" ref={ref}>
+    <span className="orb"><svg viewBox="0 0 16 16" shapeRendering="crispEdges">
+      <path fill="#db754e" d="M5 0h6v1h2v2h2v2h1v6h-1v2h-2v2h-2v1H5v-1H3v-2H1v-2H0V5h1V3h2V1h2z"/>
+      <path fill="#ffb688" d="M5 0h6v1h2v2h2v7h-2v2h-2v2H4v-1H2v-2H0V5h1V3h2V1h2z"/>
+      <path fill="#ffeac2" d="M5 0h6v1h2v2h1v5h-2v2h-2v2H3v-1H1V9H0V5h1V3h2V1h2z"/>
+      <path fill="white" d="M5 2h4v2H6v2H4v2H2V5h2V3h1z"/>
+    </svg></span>
+    <span className="prize"><Award finish={finish}/></span>
+    {Array.from({length:8}, (_,i) => <i key={i} style={{'--angle':i*45+'deg'}}/>)}
+  </span>;
 }
 export function FurthestSlide({ slide }) {
   const { finishes, furthest } = slide.data;
@@ -396,19 +431,18 @@ export function FurthestSlide({ slide }) {
         {FINISH_LABEL[furthest]}
       </h2>
       <p className="body rise d2" style={{ marginTop: 8 }}>at {at.join(', ')}</p>
-      <div className="stairs" style={{ marginTop: 28, height: 170, "--arrival": (reached * 360 + 380) + "ms" }} role="img" aria-label={`Out-round ladder up to the ${FINISH_LABEL[furthest]}`}>
+      <div className="stairs" style={{ "--arrival": (landing(reached) + 200) + "ms" }} role="img" aria-label={`Out-round ladder up to the ${FINISH_LABEL[furthest]}`}>
         {LADDER.map((step, i) => (
-          <div key={step} className="step">
+          <div key={step} className="step" style={{ "--hit": landing(i) + "ms" }}>
             <div
               className={`block pop ${i < reached ? 'reached' : i === reached ? 'best' : 'ahead'}`}
-              style={{ height: 30 + i * 26, "--step-delay": Math.max(0, i * 360 - 160) + "ms" }}
+              style={{ "--level": i, "--step-delay": landing(i) - 380 + "ms" }}
             />
-            {i === reached && <Climber reached={reached}/>}<span className="lab">{LADDER_LABEL[step]}</span>
+            {i === reached && <Climber reached={reached} finish={furthest}/>}<span className="lab">{LADDER_LABEL[step]}</span>
           </div>
         ))}
       </div>
-      <div className="s-foot rise d4" style={{ display: 'flex', gap: 14, alignItems: 'center', "--arrival": (reached * 360 + 380) + "ms" }}>
-        <Medal finish={furthest}/>
+      <div className="s-foot rise d4">
         <div className="stat-rows" style={{ flex: 1 }}>
           {finishes.slice(0, 3).map((f) => (
             <div key={f.tournament.id} className="stat-row" style={{ padding: '6px 0' }}>
@@ -432,7 +466,7 @@ export function RankSlide({ slide }) {
         <span className="big-num"><RankNumber value={rank} start={ranked}/></span>
       </div>
       <p className="body rise d2" style={{ marginTop: 8 }}>
-        out of {ranked} speakers{pct != null && <> · <b className="red-ink">top {topShare(pct)}%</b></>}
+        out of <NumberText>{ranked}</NumberText> speakers{pct != null && <> · <b className="red-ink">top <NumberText>{topShare(pct) + '%'}</NumberText></b></>}
       </p>
       {pct != null && (
         <div className="rise d3" style={{ marginTop: 28 }}>
@@ -443,7 +477,7 @@ export function RankSlide({ slide }) {
             </div>
             <span className="finish-line" aria-hidden="true"/>
           </div>
-          <div className="legend" style={{ marginTop: 8, justifyContent: 'space-between' }}><span>{ordinal(ranked)}</span><span>1st</span></div>
+          <div className="legend" style={{ marginTop: 8, justifyContent: 'space-between' }}><span><NumberText>{ordinal(ranked)}</NumberText></span><span><NumberText>1st</NumberText></span></div>
         </div>
       )}
       <div className="stat-rows s-foot rise d4">

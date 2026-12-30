@@ -1,3 +1,4 @@
+import { NumberText } from '../ui/NumberText';
 import { RankNumber } from '../ui/RankNumber';
 import { CellGrid, MeterBar, PercentileStrip } from '../ui/Charts';
 import { PixelScene } from '../ui/Arcade';
@@ -13,7 +14,7 @@ export function JudgeWelcomeSlide({ slide }) {
         Ayubowan,<br /><span className="red">{firstName}.</span>
       </h1>
       <p className="body rise d2" style={{ marginTop: 16, maxWidth: 260 }}>
-        {plural(rounds, 'round')} across {plural(tournaments, 'tournament')}. Here’s how you judged them.
+        <NumberText>{plural(rounds, 'round')}</NumberText> across <NumberText>{plural(tournaments, 'tournament')}</NumberText>. Here’s how you judged them.
       </p>
     </div>
   );
@@ -31,12 +32,12 @@ export function JudgeRoundsSlide({ slide }) {
       <div style={{ marginTop: 28 }}>
         <CellGrid
           groups={[{ count: prelims, color: 'var(--white)' }, { count: elims, color: 'var(--red)' }]}
-          label={`${prelims} prelims in white and ${elims} out-rounds in red`}
+          label={`$<NumberText>{prelims}</NumberText> prelims in white and ${elims} out-rounds in red`}
         />
       </div>
       <div className="legend" style={{ marginTop: 12 }}>
-        <span><span className="sw" style={{ background: 'var(--white)' }} />{prelims} prelims</span>
-        <span><span className="sw" style={{ background: 'var(--red)' }} />{plural(elims, 'out-round')}</span>
+        <span><span className="sw" style={{ background: 'var(--white)' }} /><NumberText>{prelims}</NumberText> prelims</span>
+        <span><span className="sw" style={{ background: 'var(--red)' }} /><NumberText>{plural(elims, 'out-round')}</NumberText></span>
       </div>
       <div className="stat-rows s-foot rise d4">
         <div className="stat-row"><span className="k">Tournaments</span><span className="v">{tournaments}</span></div>
@@ -51,9 +52,9 @@ export function JudgeActivitySlide({ slide }) {
   const pct = percentile ?? 100 * (1 - (rank - 1) / judges);
   return (
     <div className="s">
-      <p className="eyebrow rise">Of {judges} adjudicators, you were the</p>
+      <p className="eyebrow rise">Of <NumberText>{judges}</NumberText> adjudicators, you were the</p>
       <div className="hero-num rise d1"><span className="big-num"><RankNumber value={rank}/></span></div>
-      <p className="body rise d2" style={{ marginTop: 8 }}>most active this season · <b className="red-ink">top {topShare(pct)}%</b></p>
+      <p className="body rise d2" style={{ marginTop: 8 }}>most active this season · <b className="red-ink">top <NumberText>{topShare(pct) + '%'}</NumberText></b></p>
       <div className="rise d3" style={{ marginTop: 28 }}>
         <PercentileStrip value={pct} label={`More active than ${Math.round(pct)}% of adjudicators`} />
       </div>
@@ -72,12 +73,12 @@ export function JudgeFavouriteSlide({ slide }) {
     <div className="s">
       <p className="eyebrow rise">{tied ? 'One of your most judged rounds' : 'Your most judged round'}</p>
       <h2 className="headline rise d1" style={{ marginTop: 8, fontSize: 'clamp(44px, 14vw, 56px)' }}><span className="red">{round}</span></h2>
-      <p className="body rise d2" style={{ marginTop: 8 }}>You judged it {count === 1 ? 'once' : `${count} times`}.</p>
+      <p className="body rise d2" style={{ marginTop: 8 }}>You judged it <NumberText>{count === 1 ? 'once' : `${count} times`}</NumberText>.</p>
       <div className="rise d3" style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {top.map(([name, n], i) => (
           <div key={name}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 6 }}>
-              <span>{name}</span><span className="muted">{n}</span>
+              <span>{name}</span><span className="muted"><NumberText>{n}</NumberText></span>
             </div>
             <MeterBar value={n} max={max} height={10} color={i === 0 ? 'var(--red)' : 'var(--white)'} label={`${name}: ${n}`} />
           </div>
@@ -97,7 +98,7 @@ export function JudgePositionsSlide({ slide }) {
       <div className="hero-num rise d1"><span className="big-num">{fmt1(average)}</span></div>
       {fieldAverage != null && (
         <p className="body rise d2" style={{ marginTop: 8 }}>
-          {Math.abs(average - fieldAverage) < 0.15 ? 'Right on the circuit average.' : <>{signed(average - fieldAverage)} against the circuit average of {fmt1(fieldAverage)}.</>}
+          {Math.abs(average - fieldAverage) < 0.15 ? 'Right on the circuit average.' : <><NumberText>{signed(average - fieldAverage)}</NumberText> against the circuit average of <NumberText>{fmt1(fieldAverage)}</NumberText>.</>}
         </p>
       )}
       <div className="rise d3" style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -117,7 +118,7 @@ export function JudgePositionsSlide({ slide }) {
           </div>
         ))}
       </div>
-      <p className="small s-foot">Bars run from 70 to 80. The white tick is what other judges give that seat.</p>
+      <p className="small s-foot">Bars run from <NumberText>70</NumberText> to <NumberText>80</NumberText>. The white tick is what other judges give that seat.</p>
     </div>
   );
 }
@@ -147,7 +148,7 @@ export function JudgeHarshnessSlide({ slide }) {
           </div>
         ))}
       </div>
-      <p className="small s-foot">Based on {total} substantive speeches where the speaker had at least five marks from other judges.</p>
+      <p className="small s-foot">Based on <NumberText>{total}</NumberText> substantive speeches where the speaker had at least five marks from other judges.</p>
     </div>
   );
 }
@@ -166,7 +167,7 @@ export function JudgeCategoriesSlide({ slide }) {
             <div className="bar">
               <MeterBar value={r.average} max={r.scale} mark={r.fieldAverage} delay={0.5 + i * 0.25} label={`${r.label}: you give ${fmt1(r.average)}, judges give ${fmt1(r.fieldAverage)}`} />
             </div>
-            {r.fieldAverage != null && <span className="note">{signed(r.average - r.fieldAverage)} vs other judges</span>}
+            {r.fieldAverage != null && <span className="note"><NumberText>{signed(r.average - r.fieldAverage)}</NumberText> vs other judges</span>}
           </div>
         ))}
       </div>
@@ -187,8 +188,8 @@ export function JudgeDecidesSlide({ slide }) {
       <p className="eyebrow rise">On your ballots, the winning team pulls ahead on</p>
       <h2 className="headline rise d1" style={{ marginTop: 8, fontSize: 'clamp(48px, 16vw, 64px)' }}><span className="red">{decider.label}</span></h2>
       <p className="body rise d2" style={{ marginTop: 10 }}>
-        Winners beat losers by {fmt1(decider.decides)}% of the {decider.label.toLowerCase()} scale
-        {decider.fieldDecides != null && <>, against {fmt1(decider.fieldDecides)}% for other judges</>}.
+        Winners beat losers by <NumberText>{fmt1(decider.decides) + '%'}</NumberText> of the {decider.label.toLowerCase()} scale
+        {decider.fieldDecides != null && <>, against <NumberText>{fmt1(decider.fieldDecides) + '%'}</NumberText> for other judges</>}.
       </p>
       <div className="rise d3" style={{ marginTop: 26, display: 'flex', flexDirection: 'column', gap: 16 }}>
         {rows.map((r) => (

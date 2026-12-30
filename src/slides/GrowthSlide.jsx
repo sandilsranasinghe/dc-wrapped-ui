@@ -1,3 +1,4 @@
+import { NumberText } from '../ui/NumberText';
 import { fmt1, signed } from '../utils/format';
 import { EvolvedSkill } from '../ui/SkillEvolution';
 import './growth.css';
@@ -74,7 +75,7 @@ export function GrowthSlide({ slide }) {
         </div>
       )}
       {top.rise === 0 && <div className="growth-award">You held your level</div>}
-      <p className="small growth-note">Content and Style are out of 40, Strategy out of 20.</p>
+      <p className="small growth-note">Content and Style are out of <NumberText>40</NumberText>, Strategy out of <NumberText>20</NumberText>.</p>
     </div>
   );
 }

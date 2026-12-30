@@ -1,12 +1,12 @@
 /* Shared arcade treatment */
 :root {
-  --black: #352a55;
+  --black: #2b1d46;
   --white: #fffdff;
   --muted: #ffd080;
   --dim: #cdc4df;
   --edge: #75668f;
-  --line: #514369;
-  --grid: #3e335d;
+  --line: #49345f;
+  --grid: #392650;
   --red-ink: #ff9e7d;
   --gold: #ffd080;
 }
@@ -82,7 +82,6 @@
 .stairs .block.reached { background: #b8334a; }
 .stairs .block.best { background: var(--gold); }
 .stairs .block.ahead { box-shadow: none; }
-.stairs .student { position: absolute; width: 32px; bottom: calc(100% - 2px); left: 50%; transform: translateX(-50%); }
 .medal { width: 68px; flex-shrink: 0; }
 .pixel-scene { position: relative; width: 100%; margin: auto 0; flex: none; }
 .pixel-scene canvas:first-child { width: 100%; display: block; }
@@ -126,7 +125,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .pixel-scene .student { animation: idle 2s steps(1) infinite; }
   .medal { animation: award .85s .45s steps(9) backwards; }
-  .stairs .student { animation: arrive .65s .7s steps(8) backwards; }
   .slide-area .s { animation: intro .28s steps(6) backwards; }
   .progress.paused ~ .slide-area * { animation-play-state: paused; }
 }
@@ -153,7 +151,7 @@
   .s:has(.card) .s-foot { gap: 6px !important; }
   .arcade-closing .pixel-scene { width: 75%; margin-inline: auto; }
   .arcade-furthest .stairs { padding-top: 35px; }
-  .stairs .block { max-height: 110px; }
+  .stairs { --rise:20px; }
   .s .cat-row { row-gap: 4px; }
 }
 
@@ -488,15 +486,11 @@
 .line-transfer { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 .line-transfer > div { position:absolute; }
 .line-transfer .scoresheet-echo { inset:0; text-align:left; }
-.stairs .climber { transform-origin: center bottom; position:absolute; bottom:calc(100% - 20px); left:50%; width:39px; margin-left:-19.5px; z-index:1; }
-.stairs .climber .student { position:static; display:block; transform:none; }
 .speech-star { display:inline-block; width:16px; height:16px; margin-right:7px; vertical-align:middle; background:var(--gold); clip-path:polygon(40% 0,60% 0,60% 30%,100% 30%,100% 50%,80% 50%,80% 70%,90% 70%,90% 100%,60% 100%,60% 80%,40% 80%,40% 100%,10% 100%,10% 70%,20% 70%,20% 50%,0 50%,0 30%,40% 30%); }
 .arcade-rank .rank-number { white-space:nowrap; }
 .arcade-rank .big-num { font-size:clamp(72px,25vw,124px); }
 @media(prefers-reduced-motion:no-preference) {
   .slide-area[data-motion="true"] .stairs .block:not(.ahead) { animation:stack-step .24s var(--step-delay) steps(6) backwards !important; transform-origin:bottom; }
-  .slide-area[data-motion="true"] .stairs .climber { animation:arrive-step .08s .24s backwards; }
-  .arcade-furthest[data-motion="true"] .medal { animation:medal-drop .48s var(--arrival) ease-out backwards !important; }
   .arcade-rank[data-motion="true"] .rank-number { animation:rank-flash .32s 1.91s backwards; }
   .arcade-rank[data-effect="track"] [role=img],.arcade-progress[data-effect="track"] svg line { animation:ink-in .15s .28s backwards; }
   .arcade-progress[data-motion="true"] .step-line { stroke-dasharray:1; animation:trace 1.55s .42s linear backwards; }
@@ -1013,8 +1007,6 @@
   .line-transfer .theme-banner .theme-pole { transform-origin: bottom; transform-box: fill-box; animation: lower-pole .29s .06s both; }
   .arcade-furthest:is([data-effect="handoff"],[data-effect="gust"]) .stairs .block:not(.ahead) { animation-delay: calc(var(--step-delay) + .36s) !important; }
   .arcade-furthest:is([data-effect="handoff"],[data-effect="gust"]) .stairs .step:first-child .block { animation-delay: .12s !important; }
-  .arcade-furthest:is([data-effect="handoff"],[data-effect="gust"]) .stairs .climber { animation-delay: .38s; }
-  .arcade-furthest:is([data-effect="handoff"],[data-effect="gust"]) .medal { animation-delay: calc(var(--arrival) + .36s) !important; }
   .arcade-furthest:is([data-effect="handoff"],[data-effect="gust"]) .s > :not(.stairs) { animation: ink-in .28s .26s backwards !important; }
   .arcade-rank[data-motion="true"] .stat-row { animation: mark-in .26s 1.95s backwards; }
   .arcade-rank[data-motion="true"] .stat-row + .stat-row { animation-delay: 2.1s; }
@@ -1182,14 +1174,14 @@
   margin-inline:calc(-1 * var(--pad-x));
   isolation:isolate;
 }
-/* Match the GIF's sampled #352a55 surround and ease the dots into it. */
+/* Let the classroom retain its purple lighting as the stage darkens. */
 .arcade-welcome .classroom-scene::before {
   content:'';
   position:absolute;
-  inset:-48px 0 -28px;
+  inset:-76px 0 -40px;
   z-index:-1;
   pointer-events:none;
-  background:linear-gradient(to bottom,transparent,#352a55 48px,#352a55 calc(100% - 28px),transparent);
+  background:linear-gradient(to bottom,transparent,#352a55 76px,#352a55 calc(100% - 40px),transparent);
 }
 
 
@@ -1356,3 +1348,136 @@
 .card-tournament-panel li span { min-width:0; overflow-wrap:anywhere; font:500 14px/1.1 var(--font-display); }
 .card-tournament-panel li strong { flex:none; font:23px/1 'Jersey 15',monospace; color:var(--white); }
 .card-tournament-panel li:first-child strong { color:var(--gold); }
+
+/* Match inline statistics to the large Jersey 15 numerals. */
+.slide-area .inline-number {
+  font-family:'Jersey 15',monospace;
+  font-weight:400;
+  font-size:1.18em;
+  line-height:inherit;
+  white-space:nowrap;
+}
+
+.arcade-furthest .stairs { padding-top:64px; }
+.stairs .step { min-width:0; }
+.stairs .block { position:relative; height:calc(30px + var(--level) * var(--rise,26px)); }
+.stairs .block:not(.ahead) {
+  color:#ffb8d4;
+  box-shadow:inset 0 4px #fff6, inset -5px 0 #54093a40, inset 0 -5px #3c103973, 0 3px #1d1034;
+}
+.stairs .block.best { color:#923d32; }
+.stairs .block:not(.ahead)::before {
+  content:""; position:absolute; inset:7px 9px 8px 5px;
+  background:#420f3312; border-top:2px solid #47133624; border-bottom:2px solid #ffffff30;
+}
+.stairs .block.ahead {
+  background:#30234f99; color:#9180ad; border:2px solid #64537e; border-top:3px dashed #9684af;
+}
+.stairs .block::after {
+  content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:14px; height:10px; background:currentColor;
+  clip-path:polygon(0 40%,28% 40%,28% 60%,43% 60%,43% 40%,57% 40%,57% 20%,71% 20%,71% 0,100% 0,100% 40%,86% 40%,86% 60%,71% 60%,71% 80%,57% 80%,57% 100%,28% 100%,28% 80%,14% 80%,14% 60%,0 60%);
+}
+.stairs .ahead::after {
+  height:16px;
+  clip-path:polygon(0 38%,14% 38%,14% 12%,29% 12%,29% 0,71% 0,71% 12%,86% 12%,86% 38%,71% 38%,71% 13%,29% 13%,29% 38%,100% 38%,100% 100%,0 100%);
+}
+.stairs .ahead::before { content:""; position:absolute; left:calc(50% - 1px); top:50%; background:#403057; width:2px; height:5px; z-index:1; }
+.stage-token { position:absolute; bottom:100%; left:50%; z-index:2; pointer-events:none; }
+.stage-token .orb,.stage-token .prize { position:absolute; bottom:0; left:-13px; width:26px; transform-origin:bottom; }
+.stage-token .orb { opacity:0; }
+.stage-token .prize { width:48px; left:-24px; bottom:4px; filter:drop-shadow(0 3px #211637); }
+.stairs .stage-token svg { display:block; width:100%; height:auto; }
+.stage-token i { position:absolute; bottom:25px; left:-2px; width:4px; height:4px; background:var(--gold); opacity:0; }
+.stage-token i:nth-child(odd) { background:white; }
+@media (prefers-reduced-motion:no-preference) {
+  .arcade-furthest:is([data-effect="handoff"],[data-effect="gust"]) .stairs { --lead:360ms; }
+  .arcade-furthest[data-motion="true"] .stage-token { --evolve:calc(var(--arrival) + var(--lead,0ms)); }
+  .arcade-furthest[data-motion="true"] .orb { animation:orb-hide 1ms calc(var(--evolve) + 220ms) backwards; }
+  .arcade-furthest[data-motion="true"] .orb svg { animation:orb-rise .3s var(--evolve) forwards; }
+  .arcade-furthest[data-motion="true"] .prize { animation:award-in .72s var(--evolve) backwards; }
+  .arcade-furthest[data-motion="true"] .stage-token i { animation:award-sparks .7s var(--evolve) steps(12) backwards; }
+  .arcade-furthest[data-motion="true"] .block:not(.ahead)::after { animation:check-in .16s calc(var(--hit) + var(--lead,0ms)) backwards; }
+}
+@keyframes check-in { from { opacity:0; scale:.6; } }
+@keyframes orb-hide { from { opacity:1; } }
+@keyframes orb-rise { 70%,100% { transform:translateY(-16px) scale(.85); filter:brightness(1.5); } }
+@keyframes award-in {
+  0%,30% { opacity:0; transform:scale(.35); }
+  31%,50% { opacity:1; transform:scale(.85) scaleX(.65); filter:brightness(0) invert(1); }
+  40% { transform:scaleX(.1); filter:brightness(0); }
+  58% { transform:scaleX(.12); filter:brightness(3); }
+  72% { transform:scale(1.12); filter:brightness(1.35); }
+  88% { transform:scale(.95); }
+}
+@keyframes award-sparks {
+  0% { opacity:0; transform:rotate(var(--angle)) translateY(-35px); }
+  25%,65% { opacity:1; }
+  45% { transform:rotate(var(--angle)) translateY(-8px); }
+  100% { opacity:0; transform:rotate(var(--angle)) translateY(-39px); }
+}
+
+@media (max-width:360px) {
+  .slide-area.arcade-furthest .s .stairs .lab { font-size:12px; }
+}
+
+/* A quiet results ballot with separate side records. */
+.ballot-story .ballot-rate { padding:20px 0 0; gap:5px; }
+.ballot-story .prelim-total { margin-top:3px; font-size:14px; color:#76647d; }
+.ballot-story .ink-area { border:0; display:flex; justify-content:flex-end; margin:24px 8% 27px; min-height:32px; }
+.ballot-story .impression { font-family:var(--font-display); font-size:16px; padding:4px 7px; gap:4px; border-width:4px; }
+.ballot-story .impression svg { width:12px; }
+.ballot-story .rubber-stamp { width:104px; height:25px; right:0; }
+.ballot-story .ballot header { font-size:16px; padding:13px 0 9px; font-weight:500; }
+.ballot-story .ballot header svg { width:23px; }
+.ballot-story .ballot-strips { border:0; width:100%; padding:3px 0 6px; gap:20px; }
+.ballot-story .ballot-strips div { border:0; background:transparent; color:var(--muted); padding:8px 0 0; font-size:14px; font-weight:500; }
+.ballot-story .ballot-strips b { color:var(--white); font-size:34px; margin-top:6px; }
+.ballot-story .ballot-strips .stronger { border:0; color:var(--gold); }
+.ballot-story .ballot-seep i { opacity:.85; }
+.stage:has(.arcade-win-rate)[data-pattern="dither"]::before { opacity:.25; }
+.stage:has(.arcade-win-rate) .ambient-pattern { opacity:.2; }
+@media(max-height:650px) {
+ .ballot-story .ballot-rate { padding-top:8px; gap:2px; }
+ .ballot-story .ballot header { padding:7px 0 5px; font-size:14px; }
+ .ballot-story .ink-area { margin:12px 8% 16px; min-height:28px; }
+ .ballot-story .ballot-strips { padding:0; }
+ .ballot-story .ballot-strips div { padding:3px 0; font-size:13px; }
+ .ballot-story .ballot-strips b { font-size:28px; margin-top:3px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+ html:not(.still) .arcade-win-rate:not([data-static=true]) .ballot-seep i { animation:under-paper-seep .8s var(--seep-delay) steps(10) both; }
+ html:not(.still) .arcade-win-rate:not([data-static=true]) .ballot-story > .ballot-strips { animation:none; }
+ html:not(.still) .arcade-win-rate:not([data-static=true]) .ballot-strips div { animation:ink-in .25s 1.15s backwards; }
+ html:not(.still) .arcade-win-rate:not([data-static=true]) .ballot-strips div+div { animation-delay:1.3s; }
+}
+@keyframes under-paper-seep {
+ 0% { transform:translate(var(--ink-x),var(--ink-y)) scale(.3); opacity:0; }
+ 12% { opacity:.85; }
+ 100% { transform:translate(0,0) scale(1); opacity:.85; }
+}
+
+.ballot-story .ballot { display:flow-root; }
+
+/* The pools sit below the paper, emerging from its covered underside. */
+.ballot-story .paper-wrap { isolation:isolate; }
+.ballot-story .ballot { z-index:1; }
+.ballot-story .ballot-seep { z-index:0; transform:rotate(-1deg); }
+.ballot-story .ballot-seep i:nth-child(1) { --ink-x:25px; --ink-y:0px; left:-14px; transform-origin:right center; }
+.ballot-story .ballot-seep i:nth-child(2) { --ink-x:-25px; --ink-y:0px; right:-14px; transform-origin:left center; }
+.ballot-story .ballot-seep i:nth-child(3) { --ink-x:0px; --ink-y:-25px; bottom:-15px; transform-origin:center top; }
+.ballot-story .ballot-seep i:nth-child(4) { --ink-x:0px; --ink-y:25px; top:-14px; transform-origin:center bottom; }
+.ballot-story .ballot-seep i:nth-child(5) { --ink-x:0px; --ink-y:25px; top:-12px; transform-origin:center bottom; }
+
+/* One illuminated pixel per side win. */
+.ballot-story .ballot-strips b small { font:500 14px var(--font-display); }
+.ballot-story .side-win-pixels { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:132px; margin:9px auto 0; }
+.ballot-story .side-win-pixels i { display:block; width:9px; height:9px; background:var(--white); box-shadow:inset 0 -2px #bda8cf; }
+.ballot-story .stronger ~ .side-win-pixels i { background:var(--gold); box-shadow:inset 0 -2px #bf8b50; }
+@media(prefers-reduced-motion:no-preference) {
+ html:not(.still) .arcade-win-rate:not([data-static=true]) .side-win-pixels i { animation:win-pixel-in .16s var(--win-delay) steps(3) backwards; }
+}
+@keyframes win-pixel-in { from { opacity:0; transform:translateY(3px) scale(.7); } }
+
+.ballot-story .ballot-seep i:nth-child(1) { left:-5px; }
+.ballot-story .ballot-seep i:nth-child(2) { right:-5px; }

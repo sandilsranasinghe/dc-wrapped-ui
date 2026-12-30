@@ -1,3 +1,4 @@
+import { NumberText } from '../ui/NumberText';
 import { FlagCloth } from '../ui/FlagCloth';
 import { SkillEvolution } from '../ui/SkillEvolution';
 import { useLayoutEffect, useRef } from 'react';
@@ -8,9 +9,9 @@ import { FINISH_LABEL, fmt1, fmtMark, ordinal, roundLabel, signed, topShare, tou
 
 const pctNote = (r) =>
   r.percentile != null
-    ? `Better than ${Math.round(r.percentile)}% of debaters`
+    ? <>Better than <NumberText>{Math.round(r.percentile) + '%'}</NumberText> of debaters</>
     : r.fieldMean != null
-      ? `${signed(r.value - r.fieldMean)} vs the circuit`
+      ? <><NumberText>{signed(r.value - r.fieldMean)}</NumberText> vs the circuit</>
       : '';
 
 // Use the visible animation as the clock so a paused reveal also freezes the number.
@@ -61,9 +62,6 @@ export function ScoresheetSlide({ slide }) {
           </div>
         ))}
       </div>
-      <p className="small s-foot">
-        Your prelim averages, excluding replies. White ticks show the circuit average.
-      </p>
     </div>
   );
 }
@@ -102,7 +100,7 @@ export function EdgeSlide({ slide }) {
           <p className="small" style={{ margin: 0 }}>Next upgrade</p>
           <p className="body" style={{ marginTop: 4 }}>
             <b style={{ color: 'var(--white)' }}>{weakest.label}</b>, {weakest.blurb}
-            {weakest.percentile != null ? <> · {ordinal(weakest.percentile)} percentile</> : null}.
+            {weakest.percentile != null ? <> · <NumberText>{ordinal(weakest.percentile)}</NumberText> percentile</> : null}.
           </p>
         </div>
       )}
@@ -117,11 +115,11 @@ export function WinsSlide({ slide }) {
       <p className="eyebrow rise">What sets your wins apart?</p>
       <h2 className="headline rise d1" style={{ marginTop: 8 }}><span className="red">{top.label}</span></h2>
       <p className="body rise d2" style={{ marginTop: 10 }}>
-        {fmt1(top.won)} in wins vs {fmt1(top.lost)} in losses, out of {top.scale}.
+        <NumberText>{fmt1(top.won)}</NumberText> in wins vs <NumberText>{fmt1(top.lost)}</NumberText> in losses, out of <NumberText>{top.scale}</NumberText>.
       </p>
       <div className="matchup rise d3">
         <div className="match-head">
-          <b>Wins ({wonSpeeches})</b><b>Losses ({lostSpeeches})</b>
+          <b>Wins (<NumberText>{wonSpeeches}</NumberText>)</b><b>Losses (<NumberText>{lostSpeeches}</NumberText>)</b>
         </div>
         {rows.map(r => (
           <div key={r.key} data-skill={r.key} className={r.key === top.key ? 'match-row largest' : 'match-row'}>
@@ -144,17 +142,17 @@ export function SeatSlide({ slide }) {
   return (
     <div className="s seat-story">
       <p className="eyebrow">You’re at your best as</p>
-      <h2 className="headline red">{position}</h2>
+      <h2 className="headline red"><NumberText>{position}</NumberText></h2>
       <div className="seat-stage">
         <Student pose={best.position}/>
         <div className="speaker-podium">
           <strong>{fmt1(best.total)}</strong>
-          <span>{best.speeches} {best.speeches === 1 ? 'speech' : 'speeches'}</span>
+          <span><NumberText>{best.speeches}</NumberText> {best.speeches === 1 ? 'speech' : 'speeches'}</span>
         </div>
       </div>
       <p className="body seat-comparison">
         {best.delta === 0 ? 'You matched the circuit average' : (
-          <><b>{signed(best.delta)}</b> points {best.delta > 0 ? 'above' : 'below'} the circuit average</>
+          <><b><NumberText>{signed(best.delta)}</NumberText></b> points {best.delta > 0 ? 'above' : 'below'} the circuit average</>
         )} for this position.
       </p>
       <p className="small">Average speaker score in preliminary rounds.</p>
@@ -174,9 +172,9 @@ export function LeagueSlide({ slide }) {
         <span className="unit">League points</span>
       </div>
       {share != null && <p className="body league-share">
-        You earned <b className="red-ink">{share}%</b> of your school’s {fmtMark(schoolTotal)} points.
+        You earned <b className="red-ink"><NumberText>{share + '%'}</NumberText></b> of your school’s <NumberText>{fmtMark(schoolTotal)}</NumberText> points.
       </p>}
-      <p className="school-rank"><b>{ordinal(schoolRank)}</b> of {schools} schools <span>· {season}</span></p>
+      <p className="school-rank"><b><NumberText>{ordinal(schoolRank)}</NumberText></b> of <NumberText>{schools}</NumberText> schools <span>· <NumberText>{season}</NumberText></span></p>
       <div className="league-board" style={{ "--entries": entries.length }}>
         {entries.map((e, i) => (
           <div key={i} className="league-stamp" style={{ "--stamp": i }}>
@@ -188,7 +186,6 @@ export function LeagueSlide({ slide }) {
           </div>
         ))}
       </div>
-      <p className="small s-foot">You earned points in knockout rounds. Hosting points go to your school.</p>
     </div>
   );
 }
