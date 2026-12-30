@@ -1,3 +1,4 @@
+import { FlagCloth } from '../ui/FlagCloth';
 import { SkillEvolution } from '../ui/SkillEvolution';
 import { useLayoutEffect, useRef } from 'react';
 import { Student, Medal } from '../ui/Arcade';
@@ -211,23 +212,16 @@ export function ThemeSlide({ slide }) {
   const icon = themeIcons[top[0].label.toLowerCase()];
   const initial = Array.from(top[0].label)[0].toUpperCase();
   return (
-    <div className="s">
+    <div className="s theme-breeze">
+      <div className="theme-wind" aria-hidden="true"><i/></div>
       <p className="eyebrow">Top themes by win rate</p>
       <div className="theme-leader">
       <div className="theme-banner">
         <svg viewBox="0 0 64 56" shapeRendering="crispEdges" aria-hidden="true">
           <path fill="#6e3351" d="M1 52h62v2H1zM6 48h52v3H6z"/>
-          <path className="theme-pole" fill="#ffca5b" d="M23 2h5v4h-5zM24 6h3v40h-3zM17 46h17v3H17z"/>
-          <g className="flag-cloth">
-          <path fill="#ffc453" d="M27 7h12v3h12v-2h9v19H49v3H37v-3H27z"/>
-          <path fill="#ffe7a4" d="M27 7h12v3h12v-2h9v3h-9v2H39v-3H27z"/>
-          {icon ? (
-            <path d={icon} transform="translate(37 12)" fill="#39233b" fillRule="evenodd"/>
-          ) : (
-            <text x="43" y="23" textAnchor="middle" fontSize="14" fill="#39233b">{initial}</text>
-          )}
-          </g>
-          <path fill="#ffca5b" d="M9 9h2v3h3v2h-3v3H9v-3H6v-2h3zM53 34h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>
+          <path className="theme-pole" fill="#ffd080" d="M23 2h5v4h-5zM24 6h3v40h-3zM17 46h17v3H17z"/>
+          <FlagCloth icon={icon} initial={initial}/>
+          <path fill="#ffd080" d="M9 9h2v3h3v2h-3v3H9v-3H6v-2h3zM53 34h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>
         </svg>
         <Student pose={2}/>
       </div>

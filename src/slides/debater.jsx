@@ -1,7 +1,8 @@
+import { ClassroomScene } from '../ui/ClassroomScene';
 import { useLayoutEffect, useRef } from 'react';
 import { RankNumber } from '../ui/RankNumber';
 import { CellGrid, PercentileStrip, StepChart } from '../ui/Charts';
-import { PixelScene, Medal, Student } from '../ui/Arcade';
+import { Medal, Student } from '../ui/Arcade';
 
 import {
   FINISH_LABEL, fmt1, ordinal, plural, roundLabel, signed, topShare, tournamentShort,
@@ -11,7 +12,7 @@ export function WelcomeSlide({ slide }) {
   const { firstName, school, tournaments, rounds } = slide.data;
   return (
     <div className="s" style={{ position: 'relative' }}>
-      <PixelScene/>
+      <ClassroomScene/>
       <p className="eyebrow rise">Your 2026 season is in.</p>
       <h1 className="headline rise d1" style={{ fontSize: 'clamp(44px, 14vw, 56px)', marginTop: 10 }}>
         Ayubowan,<br /><span className="red">{Array.from(firstName + ".").map((letter, i) => <span key={i} style={{ animationDelay: (0.3 + i * 0.07) + "s" }}>{letter}</span>)}</span>
@@ -114,7 +115,7 @@ export function RoundsSlide({ slide }) {
   );
 }
 
-function MinuteDrums({ total }) {
+function MinuteDrums({ total, prelim }) {
   const ref = useRef(null);
   const digits = String(total);
   useLayoutEffect(() => {
@@ -157,29 +158,19 @@ function MinuteDrums({ total }) {
         for (const group of band) if (group[i]) pieces.push(group[i]);
       }
     }
-    // Adjacent cells share a faint seam. The exposed edges carry the light.
-    pieces.forEach(piece => {
-      const positions = new Set(piece.map(cell => cells.indexOf(cell)));
-      piece.forEach(cell => {
-        const index = cells.indexOf(cell);
-        const left = index % 14 > 0 && positions.has(index - 1);
-        const right = index % 14 < 13 && positions.has(index + 1);
-        cell.style.setProperty('--edge-top', positions.has(index - 14) ? '0px' : '1px');
-        cell.style.setProperty('--edge-left', left ? '0px' : '1px');
-        cell.style.setProperty('--edge-right', right ? '0px' : '-2px');
-        cell.style.setProperty('--edge-bottom', positions.has(index + 14) ? '0px' : '-2px');
-      });
+    cells.forEach((cell, index) => {
+      cell.dataset.minuteKind = index < prelim ? 'prelim' : 'elim';
     });
     if (paused() || section.dataset.motion !== 'true') return;
 
-    const startDelay = section.dataset.effect === 'handoff' ? 430 : 120;
+    const startDelay = section.dataset.effect === 'melt' ? 680 : section.dataset.effect === 'handoff' ? 430 : 120;
     const drops = pieces.flatMap((piece, index) => {
       const bottom = Math.max(...piece.map(cell => cell.getBoundingClientRect().bottom));
       const last = index === pieces.length - 1;
-      const beat = index < 2 ? index * 290
-        : last ? 2630 : 530 + (index - 2) * 1840 / Math.max(1, pieces.length - 3);
+      const beat = index < 2 ? index * 440
+        : last ? 2630 : 850 + (index - 2) * 1520 / Math.max(1, pieces.length - 3);
       const delay = startDelay + beat;
-      const duration = last ? 420 : 360;
+      const duration = index < 2 ? 420 : last ? 420 : 340;
       const fall = 'translateY(' + (top - bottom - 2) + 'px)';
       return piece.map(cell => {
         const animation = cell.animate([
@@ -204,13 +195,14 @@ function MinuteDrums({ total }) {
       { transform: 'translateY(0)' },
     ], { delay: finalLanding, duration: 120, fill: 'backwards' });
 
+    const animations = [...drops.map(drop => drop.animation), lock, settle];
     let frame;
     let landed = 0;
     const clock = drops.at(-1).animation;
     function render() {
       const time = Number(clock.currentTime);
       const freeze = paused();
-      for (const animation of [...drops.map(drop => drop.animation), lock, settle]) {
+      for (const animation of animations) {
         if (freeze && animation.playState === 'running') animation.pause();
         if (!freeze && animation.playState === 'paused') animation.play();
       }
@@ -234,7 +226,7 @@ function MinuteDrums({ total }) {
       lock.cancel();
       settle.cancel();
     };
-  }, [total]);
+  }, [total, prelim]);
 
   return <span className="big-num minute-drums" ref={ref} aria-label={total + ' minutes'}>
     {Array.from(digits, (digit, i) => <span className="minute-slot" key={i} aria-hidden="true">
@@ -252,7 +244,7 @@ export function MinutesSlide({ slide }) {
     <div className="s">
       <p className="eyebrow rise">At the podium you spoke for</p>
       <div className="hero-num rise d1">
-        <MinuteDrums total={total}/>
+        <MinuteDrums total={total} prelim={prelim}/>
         <span className="unit">min</span>
       </div>
       <p className="body minute-total" style={{ marginTop: 8 }}>
@@ -262,13 +254,13 @@ export function MinutesSlide({ slide }) {
         <CellGrid
           columns={14}
           gap={1}
-          groups={[{ count: prelim, color: '#e8d9b7' }, { count: elim, color: '#dc3549' }]}
+          groups={[{ count: prelim, color: '#fffdff' }, { count: elim, color: '#fe546f' }]}
           label={`${prelim} minutes in prelims, ${elim} in out-rounds`}
         />
       </div>
       <div className="legend s-foot">
-        <span><span className="sw" style={{ background: '#e8d9b7' }} />{prelim} min in prelims</span>
-        {elim > 0 && <span><span className="sw" style={{ background: '#dc3549' }} />{elim} in out-rounds</span>}
+        <span><span className="sw" style={{ background: '#fffdff' }} />{prelim} min in prelims</span>
+        {elim > 0 && <span><span className="sw" style={{ background: '#fe546f' }} />{elim} in out-rounds</span>}
       </div>
       <p className="small" style={{ marginTop: 8 }}>One block per minute. Main speeches count for 7 minutes, replies for 4.</p>
     </div>
@@ -282,7 +274,9 @@ export function WinRateSlide({ slide }) {
   const better = prop.rate != null && opp.rate != null && prop.rate !== opp.rate ? (prop.rate > opp.rate ? 'Proposition' : 'Opposition') : null;
   return (
     <div className="s ballot-story">
-      <div className="paper-wrap"><article className="ballot">
+      <div className="paper-wrap">
+        <div className="ballot-seep" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+        <article className="ballot">
         <header>Preliminary rounds
           <svg viewBox="0 0 20 20" width="30" aria-hidden="true" shapeRendering="crispEdges">
             <path fill="#c82236" d="M3 13h2v-2h2V9h2V7h2V5h2V3h2V1h4v4h-2v2h-2v2h-2v2h-2v2H9v2H7v2H3Z"/>
@@ -361,7 +355,7 @@ function Climber({ reached }) {
       pose(start + 285, to.x, to.y, i === reached ? 3 : 2);
       pose(start + 360, to.x, to.y);
     }
-    const delay = stairs.closest('.slide-area').dataset.effect === 'handoff' ? 360 : 0;
+    const delay = ['handoff', 'gust'].includes(stairs.closest('.slide-area').dataset.effect) ? 360 : 0;
     const walk = runner.animate(frames, { duration, delay, fill: 'backwards' });
     const pause = () => {
       if (walk.playState === 'finished') return;

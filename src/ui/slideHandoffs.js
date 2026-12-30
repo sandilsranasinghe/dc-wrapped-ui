@@ -65,15 +65,15 @@ export function movePiece(pair, node, rect, target, i, targetCount) {
     case 'wins/seat': {
       const trim = place(x, y, sx, 7 / rect.height);
       return play([
-        { transform: 'none', background: '#ed212e' },
-        { transform: trim, background: '#ffc453', opacity: 1, offset: .82 },
+        { transform: 'none', background: '#df0772' },
+        { transform: trim, background: '#ffd080', opacity: 1, offset: .82 },
         { transform: trim, opacity: 0 },
       ], 420);
     }
     case 'seat/growth':
       return play([
-        { transform: 'none', background: '#37243f', boxShadow: 'inset 0 7px #ffc453' },
-        { transform: 'scaleY(.1)', background: '#ffc453', offset: .3 },
+        { transform: 'none', background: '#37243f', boxShadow: 'inset 0 7px #ffd080' },
+        { transform: 'scaleY(.1)', background: '#ffd080', offset: .3 },
         { transform: end, background: getComputedStyle(node).backgroundColor, opacity: 1, offset: .84 },
         { transform: end, opacity: 0 },
       ], 630 + i * 120);
@@ -93,7 +93,7 @@ export function movePiece(pair, node, rect, target, i, targetCount) {
       return play([
         { transform: 'none' },
         { transform: stack + ` rotate(${(i % 3 - 1) * 4}deg)`, opacity: 1, offset: .53 },
-        { transform: end, background: '#251b32', opacity: 1, offset: .93 },
+        { transform: end, background: '#352a55', opacity: 1, offset: .93 },
         { transform: end, opacity: 0 },
       ], 730);
     }

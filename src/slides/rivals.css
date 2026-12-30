@@ -1,0 +1,54 @@
+.s.rivals-story { justify-content:center; gap:20px; padding-block:12px; }
+.rival-intro .headline { font-size:clamp(32px,9vw,44px); }
+.rival-demo { display:block; color:var(--dim); font:12px/1.3 var(--font-display); margin-bottom:10px; }
+.rival-stage { position:relative; display:grid; grid-template-columns:1fr; gap:12px; }
+.rival-nameplate { padding:12px 14px; border:2px solid var(--fighter); background:#302548; box-shadow:4px 4px #201a33; position:relative; color:var(--fighter); }
+.rival-player { --fighter:var(--content); margin-right:28px; }
+.rival-opponent { --fighter:var(--style); margin-left:28px; transform-origin:top left; }
+.rival-label { font-size:13px; text-transform:uppercase; letter-spacing:.06em; }
+.rival-nameplate h3 { font:700 clamp(24px,7vw,32px)/1.05 var(--font-display); margin:4px 0 0; overflow-wrap:anywhere; }
+.rival-opponent h3 + h3 { margin-top:8px; }
+.rival-mic { display:block; position:relative; width:14px; height:21px; margin-top:10px; border-bottom:2px solid currentColor; }
+.rival-mic::before { content:''; position:absolute; left:4px; top:0; width:6px; height:11px; background:currentColor; box-shadow:inset -2px -2px #0003; }
+.rival-mic::after { content:''; position:absolute; left:6px; top:13px; height:6px; width:2px; background:currentColor; }
+.rival-mic i { position:absolute; left:1px; top:7px; height:8px; width:12px; border:2px solid currentColor; border-top:0; }
+.rival-versus { z-index:1; justify-self:center; font:italic 52px/.7 'Jersey 15',monospace; color:var(--gold); text-shadow:3px 3px #a84264; }
+.rival-payoff { display:flex; align-items:center; justify-content:center; gap:14px; }
+.rival-payoff strong { font:clamp(76px,15vh,112px)/.8 'Jersey 15',monospace; }
+.rival-payoff p { max-width:13ch; margin:0; font:500 19px/1.2 var(--font-display); color:var(--muted); }
+@media(max-height:650px) {
+  .s.rivals-story { gap:13px; padding-block:5px; }
+  .rival-nameplate { padding:8px 12px; }
+  .rival-nameplate h3 { font-size:24px; }
+  .rival-mic { margin-top:6px; }
+  .rival-versus { font-size:40px; }
+  .rival-payoff strong { font-size:72px; }
+  .rival-stage { gap:9px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) .arcade-opponents[data-motion=true] {
+    & .rival-player { animation:rival-player .56s calc(.08s + var(--rival-entry-delay, 0s)) cubic-bezier(.16,1,.3,1) both; }
+    & .rival-opponent { animation:rival-opponent .56s calc(.14s + var(--rival-entry-delay, 0s)) cubic-bezier(.16,1,.3,1) both; }
+    & .rival-label, & .rival-mic { animation:ink-in .15s calc(.55s + var(--rival-entry-delay, 0s)) backwards; }
+    & .rival-versus { animation:rival-vs .24s calc(.58s + var(--rival-entry-delay, 0s)) backwards; }
+    & .rival-payoff { animation:rival-count .35s calc(.82s + var(--rival-entry-delay, 0s)) backwards; }
+    & .rival-intro { animation:ink-in .18s var(--rival-entry-delay, 0s) backwards; }
+  }
+}
+@keyframes rival-vs { from {opacity:0;transform:scale(1.6);} 70% {opacity:1;transform:scale(.94);} to {opacity:1;transform:scale(1);} }
+@keyframes rival-count { from {opacity:0;transform:translateY(9px);} to {opacity:1;transform:none;} }
+
+
+
+@keyframes rival-player {
+  from { opacity:0; transform:translateX(calc(-100% - 48px)); }
+  15% { opacity:1; }
+  78% { opacity:1; transform:translateX(4px); }
+  to { opacity:1; transform:none; }
+}
+@keyframes rival-opponent {
+  from { opacity:0; transform:translateX(calc(100% + 48px)); }
+  15% { opacity:1; }
+  78% { opacity:1; transform:translateX(-4px); }
+  to { opacity:1; transform:none; }
+}

@@ -20,9 +20,9 @@
   gap: clamp(14px, 3.7vh, 38px);
   margin: clamp(22px, 4.6vh, 46px) 0 clamp(18px, 3.8vh, 40px);
 }
-.growth-content { --skill: #62befb; }
-.growth-style { --skill: #ff795d; }
-.growth-strategy { --skill: #60df9e; }
+.growth-content { --skill: #01cbcf; }
+.growth-style { --skill: #fe546f; }
+.growth-strategy { --skill: #ffd080; }
 .growth-row { color: var(--skill); }
 .growth-row h3, .growth-award {
   display: flex;
@@ -42,7 +42,7 @@
 .growth-after {
   color: var(--white);
   display: inline-flex;
-  text-shadow: 2px 3px #4d253c;
+  text-shadow: 2px 3px #3a3264;
 }
 .growth-window {
   display: block;

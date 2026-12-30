@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 
-const ink = '#120e1c';
-const red = '#ed212e';
-const light = '#ff7e6e';
-const shadow = '#811833';
-const cream = '#fff2ce';
-const gold = '#ffc453';
-const purple = '#48213c';
-const navy = '#24192c';
+const ink = '#352a55';
+const red = '#df0772';
+const light = '#ff9e7d';
+const shadow = '#3a3264';
+const cream = '#fffdff';
+const gold = '#ffd080';
+const purple = '#3a3264';
+const navy = '#352a55';
 
 const student = [
   '        kkkkkk    ',
@@ -179,7 +179,7 @@ export function Student({ pose }) {
     } else {
       const x = pose === 1 ? 14 : 3;
       block(x, 13, 7, 8, ink);
-      block(x + 1, 14, 5, 6, pose === 1 ? '#62befb' : cream);
+      block(x + 1, 14, 5, 6, pose === 1 ? '#ffd080' : cream);
       block(x + 2, 15, 3, 1, purple);
       block(x + 2, 17, 3, 1, purple);
       block(x + 4, 18, 2, 2, colors.s);

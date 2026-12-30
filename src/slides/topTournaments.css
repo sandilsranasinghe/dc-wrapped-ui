@@ -1,0 +1,49 @@
+.s.top-tournaments { justify-content:center; gap:12px; }
+.top-tournaments .headline { font-size:clamp(40px,12vw,56px); }
+.tournament-scoreboard { position:relative; margin-top:20px; }
+.scoreboard-labels, .tournament-high-scores li {
+  display:grid; grid-template-columns:34px minmax(0,1fr) 70px; align-items:center; gap:10px; padding-inline:18px 8px;
+}
+.scoreboard-labels { color:var(--dim); font:500 13px/1 var(--font-display); padding-bottom:12px; border-bottom:2px solid #75668f; }
+.scoreboard-labels span:last-child { text-align:right; }
+.tournament-high-scores { list-style:none; margin:0; padding:0; }
+.tournament-high-scores li { min-height:96px; padding-block:16px; border-bottom:1px dashed #75668f; }
+.tournament-place { color:var(--dim); font:25px/1 'Jersey 15',monospace; }
+.tournament-high-scores h3 { margin:0; font:500 clamp(16px,4.8vw,20px)/1.15 var(--font-display); overflow-wrap:anywhere; }
+.tournament-high-scores strong { text-align:right; font:42px/1 'Jersey 15',monospace; color:var(--white); }
+.tournament-high-scores li[data-best=true] { color:var(--gold); background:#ffd0800d; border-bottom:2px solid var(--gold); }
+.tournament-high-scores li[data-best=true] :is(strong,.tournament-place) { color:var(--gold); }
+.scoreboard-cursor {
+  position:absolute; left:1px; top:0;
+  transform:translateY(var(--cursor-top));
+  width:10px; height:10px; background:var(--gold);
+  clip-path:polygon(0 0,4px 0,4px 2px,7px 2px,7px 4px,10px 4px,10px 6px,7px 6px,7px 8px,4px 8px,4px 10px,0 10px);
+}
+@media(max-width:360px) {
+  .scoreboard-labels, .tournament-high-scores li { grid-template-columns:29px minmax(0,1fr) 58px; gap:8px; padding-inline:15px 4px; }
+  .tournament-high-scores strong { font-size:36px; }
+  .tournament-place { font-size:23px; }
+}
+@media(max-height:650px) {
+  .s.top-tournaments { gap:8px; }
+  .tournament-scoreboard { margin-top:12px; }
+  .tournament-high-scores li { min-height:82px; padding-block:12px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) .arcade-top-tournaments[data-motion=true] .scoreboard-cursor {
+    animation:scoreboard-select 1.4s .2s steps(1) backwards;
+  }
+  html:not(.still) .arcade-top-tournaments[data-motion=true] li[data-best=true] {
+    animation:scoreboard-confirm .35s 1.35s backwards;
+  }
+}
+@keyframes scoreboard-select {
+  0%,28% { transform:translateY(var(--cursor-bottom)); }
+  29%,65% { transform:translateY(var(--cursor-middle)); }
+  66%,100% { transform:translateY(var(--cursor-top)); }
+}
+@keyframes scoreboard-confirm {
+  0% {background:transparent;color:var(--muted);border-bottom-color:#75668f;}
+  45% {background:#ffd08026;}
+  100% {background:#ffd0800d;}
+}

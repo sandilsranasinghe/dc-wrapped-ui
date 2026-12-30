@@ -129,6 +129,7 @@ export function mapDebaterToWrapped(payload) {
     });
   }
   const theme = bestTheme(page.speeches);
+  card.bestTheme = theme ? { label: theme.label, inferred: theme.inferred } : null;
   if (theme) add('theme', 'Debate themes', { ...theme, total: stats.total_rounds });
   add('furthest', 'Out-rounds', { finishes, furthest, tournaments: stats.tournaments_debated }, { duration: DENSE_SLIDE_DURATION });
   if (summary.speaker_rank) {
@@ -154,10 +155,33 @@ export function mapDebaterToWrapped(payload) {
   }
   const wins = winLossFacts(page.categories?.by_result);
   if (wins) add('wins', 'What wins your rounds', wins, { duration: DENSE_SLIDE_DURATION });
+  const topTournaments = page.tournaments
+    .filter(entry => entry.tournament?.name && Number.isFinite(entry.average))
+    .slice()
+    .sort((a, b) => b.average - a.average);
+  if (topTournaments.length) {
+    const entries = topTournaments.slice(0, 3).map(entry => ({
+      tournament: entry.tournament,
+      average: entry.average,
+      rank: topTournaments.findIndex(other => other.average === entry.average) + 1,
+    }));
+    card.topTournaments = entries;
+    add('top-tournaments', 'Your best tournaments', { entries });
+  }
   const seat = seatFacts(page.categories?.by_position);
   if (seat) add('seat', 'Your seat', seat);
   const growth = growthFacts(page.categories?.by_tournament);
   if (growth) add('growth', 'Growth', growth, { duration: DENSE_SLIDE_DURATION });
+  for (const [type, label, records, metric] of [
+    ['partners', 'Your partner in crime', page.partners, 'tournaments'],
+    ['opponents', 'Across the floor', page.opponents, 'rounds'],
+  ]) {
+    if (!Array.isArray(records)) continue;
+    const rows = records.filter(row => row?.debater?.name && Number.isInteger(row[metric]) && row[metric] > 0)
+      .map(row => ({ name: row.debater.name, id: row.debater.id ?? row.debater.name, count: row[metric] }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    if (rows.length) add(type, label, { rows, speaker: page.debater.name, demo: page.opponents_demo === true && type === 'opponents' });
+  }
   if (league && league.points > 0) {
     add('league', 'Schools League', {
       season: league.season,

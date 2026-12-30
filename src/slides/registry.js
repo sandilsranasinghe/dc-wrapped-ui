@@ -1,3 +1,6 @@
+import { TopTournamentsSlide } from './TopTournamentsSlide';
+import { RivalsSlide } from './RivalsSlide';
+import { PeopleTab } from './PeopleTab';
 import { GrowthSlide } from './GrowthSlide';
 import { ClosingSlide, DebaterCardSlide, JudgeCardSlide } from './cards';
 import {
@@ -24,8 +27,11 @@ export const SLIDES = {
   scoresheet: { Component: ScoresheetSlide, pattern: 'scanlines' },
   edge: { Component: EdgeSlide, pattern: 'dots' },
   wins: { Component: WinsSlide, pattern: 'scanlines' },
+  'top-tournaments': { Component: TopTournamentsSlide, pattern: 'scanlines' },
   seat: { Component: SeatSlide, pattern: 'dither' },
   growth: { Component: GrowthSlide, pattern: 'grid' },
+  partners: { Component: PeopleTab, pattern: 'dots' },
+  opponents: { Component: RivalsSlide, pattern: 'dots' },
   league: { Component: LeagueSlide, pattern: 'crosses' },
   'debater-card': { Component: DebaterCardSlide, pattern: 'dither' },
   closing: { Component: ClosingSlide, pattern: 'dots' },

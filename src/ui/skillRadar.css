@@ -1,0 +1,23 @@
+
+.card-skill-radar { display:block; width:100%; height:auto; margin-top:12px; overflow:visible; }
+.radar-guide { fill:none; stroke:#75668f; stroke-width:1; }
+.radar-axis { stroke:#75668f; stroke-width:1; stroke-dasharray:2 3; }
+.radar-shape { fill:#01cbcf2e; stroke:#01cbcf; stroke-width:2; stroke-linejoin:bevel; }
+.radar-label { font:500 13px var(--font-display); }
+.radar-value { fill:var(--white); font:20px 'Jersey 15',monospace; }
+.radar-scale { fill:var(--dim); font:13px 'Jersey 15',monospace; }
+.finish-badge { display:inline-flex; align-items:center; gap:4px; color:var(--gold); font:500 12px/1.15 var(--font-display); border-bottom:2px solid #75668f; padding-bottom:2px; }
+.finish-badge svg { flex:none; width:12px; height:14px; }
+.card-theme { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:baseline; margin-top:14px; font:500 13px/1.2 var(--font-display); }
+.card-theme > span { color:var(--dim); }
+.card-theme strong { color:var(--gold); font-weight:500; }
+.card-theme small { flex-basis:100%; color:var(--dim); font-size:11px; }
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) .arcade-debater-card[data-motion=true] .radar-shape {
+    animation:radar-outline .8s 1.2s ease-out backwards;
+  }
+}
+@keyframes radar-outline {
+  from {stroke-dasharray:400;stroke-dashoffset:400;}
+  to {stroke-dasharray:400;stroke-dashoffset:0;}
+}

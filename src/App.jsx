@@ -1,3 +1,4 @@
+import { AmbientPattern } from './ui/AmbientPattern';
 import { useStoryTransition } from './ui/useStoryTransition';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { fetchWrapped, NotFoundError, RateLimitError } from './api';
@@ -11,6 +12,7 @@ import { SLIDES } from './slides/registry';
 import './slides/slides.css';
 import './arcade.css';
 import './slides/patterns.css';
+import './slides/palette.css';
 import { NavBar, ProgressSegments, SlideMeta } from './ui/Chrome';
 
 const VIEWS = ['home', 'email', 'slideshow', 'not-eligible', 'error', 'quiz', 'personalities'];
@@ -118,7 +120,16 @@ export default function App() {
       roleRef.current = demo;
       setRole(demo);
       setStartAt(Math.max(0, Number(params.get('slide') || 1) - 1));
-      startSlideshow(m.default);
+      const payload = structuredClone(m.default);
+      if (demo === 'debater' && params.get('rivals') === '1') {
+        payload.page.opponents_demo = true;
+        payload.page.opponents = [
+          { debater: { id: 'demo-a', name: 'Amaya Fernando' }, rounds: 6 },
+          { debater: { id: 'demo-b', name: 'Dilan Senanayake' }, rounds: 4 },
+          { debater: { id: 'demo-c', name: 'Nethmi Silva' }, rounds: 2 },
+        ];
+      }
+      startSlideshow(payload);
     });
   }, [startSlideshow, go]);
 
@@ -275,10 +286,10 @@ function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
   // Keyboard: arrows move, space pauses, Escape goes home.
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.closest?.('input, textarea')) return;
+      if (e.target.closest?.('input, textarea, select, summary')) return;
       if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
-      else if (e.key === ' ' && !e.target.closest?.('button, a')) {
+      else if (e.key === ' ' && !e.target.closest?.('button, a, select, summary')) {
         e.preventDefault();
         togglePause();
       }
@@ -295,7 +306,7 @@ function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
 
   // Tap the left third to go back, elsewhere to go on; swipe sideways; press and hold to pause.
   const onPointerDown = (e) => {
-    if (e.target.closest('button, a, input, [role="button"]')) return;
+    if (e.target.closest('button, a, input, select, summary, label, [role="button"]')) return;
     press.current = { x: e.clientX, y: e.clientY, t: Date.now(), rect: e.currentTarget.getBoundingClientRect() };
     setHolding(true);
   };
@@ -334,6 +345,9 @@ function Slideshow({ wrapped, startAt = 0, onHome, onStartQuiz }) {
         aria-roledescription="slideshow"
       >
         <ProgressSegments count={slides.length} current={index} paused={paused || holding} held={held} onJump={jump} />
+        {(pattern !== 'dots' || slide.type === 'rounds') && (
+          <AmbientPattern key={pattern} pattern={pattern}/>
+        )}
         {changePattern && (
           <div key={slide.id} className="pattern-exit" data-pattern={previousPattern} aria-hidden="true" />
         )}
