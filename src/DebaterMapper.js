@@ -64,9 +64,9 @@ function seatFacts(byPosition) {
   return { rows, best };
 }
 
-function growthFacts(byTournament) {
+function growthFacts(byTournament, tournaments) {
   const rows = (byTournament || []).filter((t) => t.speeches > 0 && CATEGORIES.every((c) => t.average[c.key] != null));
-  if (rows.length < 2) return null;
+  if (!rows.length) return null;
   const first = rows[0];
   const last = rows[rows.length - 1];
   const series = CATEGORIES.map((c) => ({
@@ -77,7 +77,17 @@ function growthFacts(byTournament) {
     rise: (last.average[c.key] - first.average[c.key]) / c.scale,
   }));
   const top = [...series].sort((a, b) => b.rise - a.rise)[0];
-  return { series, top, from: tournamentShort(first.tournament), to: tournamentShort(last.tournament) };
+  // Decide the presentation using the same one-decimal marks shown on screen.
+  const improved = series.filter(s => Number(s.last.toFixed(1)) > Number(s.first.toFixed(1)));
+  const steady = series.every(s => s.first.toFixed(1) === s.last.toFixed(1));
+  const mode = rows.length === 1 ? 'starting' : improved.length ? 'growth' : steady ? 'steady' : 'best';
+  const best = [...(tournaments || [])].filter(t => Number.isFinite(t.average) && rows.some(r => r.tournament.id === t.tournament.id))
+    .sort((a, b) => b.average - a.average)[0];
+  const featured = improved.length ? [...improved].sort((a,b) => b.rise - a.rise)[0] : top;
+  return { series, top: featured, mode, best: best ? {
+    tournament: tournamentShort(best.tournament), average: best.average,
+    series: series.map(s => ({ ...s, value: rows.find(r => r.tournament.id === best.tournament.id).average[s.key] })),
+  } : null, from: tournamentShort(first.tournament), to: tournamentShort(last.tournament) };
 }
 
 export function mapDebaterToWrapped(payload) {
@@ -170,15 +180,15 @@ export function mapDebaterToWrapped(payload) {
   }
   const seat = seatFacts(page.categories?.by_position);
   if (seat) add('seat', 'Your seat', seat);
-  const growth = growthFacts(page.categories?.by_tournament);
-  if (growth) add('growth', 'Growth', growth, { duration: DENSE_SLIDE_DURATION });
+  const growth = growthFacts(page.categories?.by_tournament, tournamentsOldest);
+  if (growth) add('growth', ({growth:'Growth',steady:'Holding your ground',best:'Your strongest showing',starting:'Your starting point'})[growth.mode], growth, { duration: DENSE_SLIDE_DURATION });
   for (const [type, label, records, metric] of [
     ['partners', 'Your partner in crime', page.partners, 'tournaments'],
     ['opponents', 'Across the floor', page.opponents, 'rounds'],
   ]) {
     if (!Array.isArray(records)) continue;
     const rows = records.filter(row => row?.debater?.name && Number.isInteger(row[metric]) && row[metric] > 0)
-      .map(row => ({ name: row.debater.name, id: row.debater.id ?? row.debater.name, count: row[metric] }))
+      .map(row => ({ name: row.debater.name, id: row.debater.id ?? row.debater.name, count: row[metric], ...(type === 'opponents' ? { wins: row.wins, losses: row.losses } : {}) }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
     if (rows.length) add(type, label, { rows, speaker: page.debater.name, demo: page.opponents_demo === true && type === 'opponents' });
   }

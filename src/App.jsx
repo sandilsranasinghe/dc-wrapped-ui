@@ -82,8 +82,18 @@ export default function App() {
     go('home');
   }, [go]);
 
-  const startSlideshow = useCallback((payload) => {
+  const startSlideshow = useCallback((payload, seasonPreview = null) => {
     const mapped = payload.role === 'judge' ? mapJudgeToWrapped(payload) : mapDebaterToWrapped(payload);
+    if (DEMO_ENABLED && ['growth', 'steady', 'best', 'starting'].includes(seasonPreview)) {
+      const season = mapped.slides.find(s => s.type === 'growth');
+      if (season) {
+        season.data = { ...season.data, mode: seasonPreview, preview: true };
+        if (seasonPreview === 'steady') {
+          season.data.series = season.data.series.map(s => ({ ...s, last: s.first, rise: 0 }));
+        }
+        season.label = ({growth:'Growth',steady:'Holding your ground',best:'Your strongest showing',starting:'Your starting point'})[seasonPreview];
+      }
+    }
     // Set the ref now: the hashchange from go() can fire before React re-renders.
     wrappedRef.current = mapped;
     setWrapped(mapped);
@@ -122,15 +132,7 @@ export default function App() {
       setRole(demo);
       setStartAt(Math.max(0, Number(params.get('slide') || 1) - 1));
       const payload = structuredClone(m.default);
-      if (demo === 'debater' && params.get('rivals') === '1') {
-        payload.page.opponents_demo = true;
-        payload.page.opponents = [
-          { debater: { id: 'demo-a', name: 'Amaya Fernando' }, rounds: 6 },
-          { debater: { id: 'demo-b', name: 'Dilan Senanayake' }, rounds: 4 },
-          { debater: { id: 'demo-c', name: 'Nethmi Silva' }, rounds: 2 },
-        ];
-      }
-      startSlideshow(payload);
+      startSlideshow(payload, params.get('growth'));
     });
   }, [startSlideshow, go]);
 

@@ -74,7 +74,7 @@ export function DebaterCardSlide({ slide, actions }) {
   const share = useShare('dc-wrapped-' + SEASON + '-' + c.firstName.toLowerCase() + '.png', c.firstName + "'s DC Wrapped " + SEASON, actions.toast);
   const finishBadges = { champion: 'Champion', finalist: 'Finalist', semi: 'Semifinalist', quarter: 'Quarterfinalist', octo: 'Octofinalist', broke: 'Break qualifier' };
   const badge = finishBadges[c.furthest] ?? (c.breaks ? 'Break qualifier' : 'Circuit Debater');
-  const [selected, setSelected] = useState(['rounds', 'tournaments', 'average']);
+  const selected = ['rounds', 'tournaments', 'average'];
   const fields = [
     { key: 'rounds', label: 'Rounds debated', value: c.rounds },
     { key: 'tournaments', label: 'Tournaments', value: c.tournaments },
@@ -93,7 +93,6 @@ export function DebaterCardSlide({ slide, actions }) {
               <p className="card-name">{c.name}</p>
               {c.school && <div className="card-sub">{c.school}</div>}
               <div className="card-role">
-                <span>Speaker</span>
                 <span className="finish-badge">
                   <svg viewBox="0 0 12 14" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
                     <path d="M1 0h3l2 4 2-4h3L8 6H4zM3 6h6v1h1v5H9v1H3v-1H2V7h1z"/>
@@ -105,7 +104,6 @@ export function DebaterCardSlide({ slide, actions }) {
           </div>
           {c.bestTheme && <div className="card-theme">
             <span>Best theme</span><strong>{c.bestTheme.label}</strong>
-            {c.bestTheme.inferred && <small>Theme estimated from motion text</small>}
           </div>}
           <div className="stat-rows">
             {selected.map((key, index) => {
@@ -131,20 +129,6 @@ export function DebaterCardSlide({ slide, actions }) {
           </div>}
         </div>
       </CardShell>
-      <details className="card-customize">
-        <summary>Choose your stats</summary>
-        {selected.map((key, index) => (
-          <label key={index}>Stat {index + 1}
-            <select value={key} onChange={event => {
-              const value = event.target.value;
-              setSelected(current => current.map((field, i) => i === index ? value : field));
-            }}>
-              {fields.map(field => <option key={field.key} value={field.key} disabled={selected.some((value, i) => i !== index && value === field.key)}>{field.label} - {field.value}</option>)}
-              <option value="hidden">Hide this field</option>
-            </select>
-          </label>
-        ))}
-      </details>
       <Actions share={share} replayIndex={0} actions={actions}/>
     </div>
   );

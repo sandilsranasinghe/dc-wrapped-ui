@@ -28,9 +28,9 @@ export function SkillRadar({ categories }) {
     <svg className="card-skill-radar" viewBox="0 0 300 190" role="img"
       aria-label={'Skill averages, each scaled to its own maximum. ' + description}>
       {[.25, .5, .75, 1].map(fraction =>
-        <polygon key={fraction} className="radar-guide" points={polygon(axes.map(axis => position(axis, fraction)))}/>)}
-      {axes.map(axis => <line key={axis.key} className="radar-axis" x1={center.x} y1={center.y} x2={axis.x} y2={axis.y}/>)}
-      <polygon className="radar-shape" points={polygon(points)}/>
+        <polygon key={fraction} className="radar-guide" fill="none" stroke="#75668f" strokeWidth="1" points={polygon(axes.map(axis => position(axis, fraction)))}/>)}
+      {axes.map(axis => <line key={axis.key} className="radar-axis" stroke="#75668f" strokeWidth="1" strokeDasharray="2 3" x1={center.x} y1={center.y} x2={axis.x} y2={axis.y}/>)}
+      <polygon className="radar-shape" fill="#01cbcf" fillOpacity="0.18" stroke="#01cbcf" strokeWidth="2" strokeLinejoin="bevel" points={polygon(points)}/>
       {points.map((point, i) => <rect key={axes[i].key} x={point.x - 2} y={point.y - 2} width="4" height="4" fill={axes[i].color}/>)}
       {axes.map(axis => <g key={axis.key}
         transform={'translate(' + (axis.labelX - 16) + ' ' + (axis.labelY - 8) + ') scale(2)'}

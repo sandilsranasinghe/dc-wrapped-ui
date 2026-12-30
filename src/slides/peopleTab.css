@@ -1,28 +1,77 @@
-.s.people-tab { --ink:var(--gold); justify-content:center; gap:clamp(18px,5vh,44px); padding-block:12px; }
-.arcade-opponents .people-tab { --ink:var(--style); }
-.tab-register { border:2px solid #74648b; background:#32284e; box-shadow:4px 4px #241d38; }
-.tab-register header { padding:7px 12px; background:#514268; color:var(--white); font:700 18px var(--font-display); display:flex; align-items:center; gap:8px; }
-.tab-file { width:14px; height:11px; background:var(--ink); box-shadow:inset 0 -3px #0003; position:relative; }
-.tab-file::before { content:''; position:absolute; background:var(--ink); width:6px; height:3px; top:-3px; }
-.tab-query { display:flex; align-items:center; gap:10px; margin:12px 10px 8px; padding:6px 9px; background:#28203f; border:1px solid #74648b; overflow-wrap:anywhere; }
-.tab-query i { flex:none; width:10px; height:10px; border:2px solid var(--dim); position:relative; }
-.tab-query i::after { content:''; position:absolute; width:5px; height:2px; background:var(--dim); top:7px; left:6px; transform:rotate(45deg); }
-.tab-register table { width:100%; border-collapse:collapse; text-align:left; font:500 15px/1.2 var(--font-display); }
-.tab-register :is(td,th) { padding:7px 10px; border-top:1px solid #514268; overflow-wrap:anywhere; }
-.tab-register th { color:var(--dim); font-weight:500; }
-.tab-register :is(td,th):last-child { text-align:right; }
-.tab-register td:last-child { font:22px/1 'Jersey 15',monospace; }
-.tab-register tr[data-leader=true] { background:var(--ink); color:#352a55; }
-.tab-result { border-left:4px solid var(--ink); padding-left:14px; }
-.tab-result p { margin:0 0 6px; color:var(--muted); }
-.tab-result h2 { margin:0; font:700 clamp(28px,8vw,42px)/1 var(--font-display); color:var(--ink); overflow-wrap:anywhere; }
-.tab-total { display:flex; align-items:baseline; gap:10px; margin-top:8px; }
-.tab-total strong { font:clamp(46px,9vh,78px)/1 'Jersey 15',monospace; }
-@media(prefers-reduced-motion:no-preference) {
-  .slide-area[data-motion=true] .tab-query span { animation:tab-type .48s steps(12) both; }
-  .slide-area[data-motion=true] .tab-register tbody { animation:tab-arrive .22s .45s backwards; }
-  .slide-area[data-motion=true] .tab-result { animation:tab-arrive .32s .75s backwards; }
-  .progress.paused ~ .slide-area .people-tab * { animation-play-state:paused; }
+.s.people-tab.partner-story { --ink:#fe546f; gap:26px; padding-block:16px; text-align:center; }
+.partner-heading .eyebrow { margin-bottom:10px; }
+.partner-heading .headline { font-size:clamp(32px,10vw,44px); line-height:1.03; }
+.partner-connections { display:grid; gap:32px; }
+.partner-pair { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:28px; padding-bottom:78px; }
+.partner-person { position:relative; z-index:1; min-width:0; }
+.partner-them { padding-top:44px; }
+.partner-portrait { width:88px; height:88px; margin:auto; padding:4px; background:#433159; border:2px solid #8a749e; box-shadow:4px 4px #21142f; }
+.partner-you .partner-portrait { border-color:#65ced1; }
+.partner-them .partner-portrait { border-color:#fe7d93; }
+.partner-portrait svg { display:block; width:100%; height:100%; image-rendering:pixelated; }
+.partner-role { display:block; margin:10px 0 4px; font:500 12px var(--font-display); color:var(--muted); }
+.partner-person h3 { font:500 clamp(16px,4.6vw,20px)/1.2 var(--font-display); color:var(--white); margin:0; overflow-wrap:anywhere; }
+.partner-thread { position:absolute; width:100%; left:0; bottom:0; overflow:visible; }
+.partner-payoff strong { display:block; color:var(--gold); font:88px/.85 'Jersey 15',monospace; }
+.partner-payoff p { margin:9px 0 0; font:500 20px/1.2 var(--font-display); }
+.partner-payoff > span { display:block; margin-top:12px; color:var(--dim); font:500 14px var(--font-display); }
+.thread-shadow { opacity:.55; }
+.partner-story:has(.partner-pair:nth-child(2)) .partner-portrait { width:64px; height:64px; }
+.partner-story:has(.partner-pair:nth-child(2)) .partner-pair { padding-bottom:65px; }
+@media(max-height:650px) {
+ .s.people-tab.partner-story { gap:14px; padding-block:6px; }
+ .partner-heading .headline { font-size:32px; }
+ .partner-portrait { width:64px; height:64px; }
+ .partner-them { padding-top:24px; }
+ .partner-pair { padding-bottom:62px; gap:18px; }
+ .partner-payoff strong { font-size:62px; }
+ .partner-person h3 { font-size:16px; }
+ .partner-payoff > span { margin-top:7px; }
 }
-@keyframes tab-type { from { clip-path:inset(0 100% 0 0); } to {clip-path:inset(0);} }
-@keyframes tab-arrive { from { opacity:0; transform:translateY(6px); } to {opacity:1;transform:none;} }
+@media(prefers-reduced-motion:no-preference) {
+ .slide-area[data-motion=true] .partner-you { animation:partner-arrive .35s backwards; }
+ .slide-area[data-motion=true] .partner-them { animation:partner-arrive .35s .22s backwards; }
+ .slide-area[data-motion=true] .thread-line { stroke-dasharray:1; animation:thread-draw 1.35s .6s linear backwards; }
+ .slide-area[data-motion=true] .thread-shadow { animation:partner-arrive .2s .6s backwards; }
+ .slide-area[data-motion=true] .thread-tag { animation:partner-arrive .2s var(--tag-delay) steps(4) backwards; }
+ .slide-area[data-motion=true] .partner-portrait { animation:portrait-bob 3.2s 2s ease-in-out infinite; }
+ .progress.paused ~ .slide-area .partner-story * { animation-play-state:paused !important; }
+}
+@keyframes thread-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes partner-arrive { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+@keyframes portrait-settle { 40% { transform:translateY(-3px); } }
+
+.partner-thread { top:0; bottom:auto; height:100%; }
+.partner-person h3 { padding-inline:10px; }
+.partner-person { pointer-events:none; }
+
+/* Leave room for the progress header and navigation on short screens. */
+.slide-area.arcade-partners .partner-story { min-height:0; justify-content:center; }
+@media(max-height:740px) {
+ .slide-area.arcade-partners .partner-story { gap:12px; padding-block:6px; }
+ .partner-heading .eyebrow { margin-bottom:6px; font-size:13px; }
+ .partner-heading .headline { font-size:30px; }
+ .partner-portrait { width:60px; height:60px; }
+ .partner-them { padding-top:24px; }
+ .partner-person h3 { font-size:15px; }
+ .partner-role { margin-top:7px; font-size:11px; }
+ .partner-pair { padding-bottom:64px; gap:18px; }
+ .partner-payoff strong { font-size:58px; }
+ .partner-payoff p { margin-top:5px; font-size:18px; }
+}
+@media(max-height:540px) {
+ .slide-area.arcade-partners .partner-story { gap:8px; padding-block:2px; }
+ .partner-heading .headline { font-size:26px; }
+ .partner-portrait { width:48px; height:48px; }
+ .partner-pair { padding-bottom:52px; }
+ .partner-person h3 { font-size:13px; }
+ .partner-role { margin:5px 0 2px; }
+ .partner-payoff strong { font-size:46px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .slide-area[data-motion=true] .partner-them .partner-portrait { animation-delay:2.35s; }
+}
+@keyframes portrait-bob {
+ 0%,100% { transform:translateY(0); }
+ 50% { transform:translateY(-3px); }
+}

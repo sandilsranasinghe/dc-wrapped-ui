@@ -1481,3 +1481,10 @@
 
 .ballot-story .ballot-seep i:nth-child(1) { left:-5px; }
 .ballot-story .ballot-seep i:nth-child(2) { right:-5px; }
+
+/* Keep the export signature on a single line. */
+.slide-area.arcade-debater-card .card .card-foot {
+ flex-wrap:nowrap; align-items:center; gap:6px;
+ font-size:clamp(8px,2.2vw,9px); line-height:1.2;
+}
+.slide-area.arcade-debater-card .card .card-foot span { white-space:nowrap; flex:0 0 auto; }

@@ -1664,6 +1664,25 @@
     "motion": "This House would nationalise the tea industry"
    }
   ],
+  "opponents_demo": true,
+  "opponents": [
+    {
+      "debater": {
+        "id": 501,
+        "name": "Sanduni Jayawardena"
+      },
+      "rounds": 6,
+      "wins": 4,
+      "losses": 2
+    },
+    {
+      "debater": {
+        "id": 502,
+        "name": "Ravindu Silva"
+      },
+      "rounds": 4
+    }
+  ],
   "partners": [
    {
     "debater": {

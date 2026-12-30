@@ -41,27 +41,35 @@ function ScoreReels({ first, last }) {
 }
 
 export function GrowthSlide({ slide }) {
-  const { series, top, from, to } = slide.data;
-  const grew = top.rise > 0;
+  const { series, top, from, to, mode = 'growth', best } = slide.data;
+  const grew = mode === 'growth';
+  const snapshot = mode === 'starting' || (mode === 'best' && best);
+  const title = mode === 'starting' ? 'Your starting point' : mode === 'steady' ? 'Holding your ground' : mode === 'best' && best ? 'Your strongest showing' : mode === 'best' ? 'Your season' : 'Season growth';
+  const shown = mode === 'best' && best ? best.series : series;
   return (
-    <div className="s season-growth">
-      <h2 className="headline">Season <span className="red">growth</span></h2>
+    <div className="s season-growth" data-season={mode}>
+      {slide.data.preview && <span className="season-preview-label">Demo scenario</span>}
+      <h2 className="headline">{title}</h2>
       <p className="growth-route">
-        <span>{from}</span><PixelArrow/><span className="sr-only"> to </span><span>{to}</span>
+        {snapshot ? <span className="growth-single-tournament">{mode === 'best' ? best.tournament : from}</span> : <>
+          <span>{from}</span><PixelArrow/><span className="sr-only"> to </span><span>{to}</span>
+        </>}
       </p>
       <div className="growth-comparisons">
-        {series.map((s, i) => (
+        {shown.map((s, i) => (
           <section key={s.key} className={`growth-row growth-${s.key}`}
             data-best={grew && s.key === top.key} style={{ '--stagger': i * 150 + 'ms' }}>
             <h3>
               <span aria-hidden="true"><EvolvedSkill skill={s.key}/></span>
               {s.label}
             </h3>
-            <span className="sr-only">{fmt1(s.first)} to {fmt1(s.last)} out of {s.scale}</span>
+            <span className="sr-only">{snapshot ? fmt1(s.value ?? s.first) : fmt1(s.first) + ' to ' + fmt1(s.last)} out of {s.scale}</span>
             <div className="growth-scores" aria-hidden="true">
-              <span className="growth-before">{fmt1(s.first)}</span>
-              <PixelArrow/>
-              <ScoreReels first={s.first} last={s.last}/>
+              {snapshot ? <span className="growth-snapshot">{fmt1(s.value ?? s.first)}</span> : <>
+                <span className="growth-before">{fmt1(s.first)}</span>
+                <PixelArrow/>
+                <ScoreReels first={s.first} last={s.last}/>
+              </>}
             </div>
           </section>
         ))}
@@ -74,8 +82,9 @@ export function GrowthSlide({ slide }) {
           {top.label} grew the most <b>{signed(top.last - top.first)}</b>
         </div>
       )}
-      {top.rise === 0 && <div className="growth-award">You held your level</div>}
-      <p className="small growth-note">Content and Style are out of <NumberText>40</NumberText>, Strategy out of <NumberText>20</NumberText>.</p>
+      {mode === 'steady' && <p className="body growth-context">You maintained your level across the season.</p>}
+      {mode === 'starting' && <p className="body growth-context">Your first tournament. A season starts here.</p>}
+      {mode === 'best' && best && <p className="body growth-context">Your best tournament average <NumberText>{fmt1(best.average)}</NumberText></p>}
     </div>
   );
 }

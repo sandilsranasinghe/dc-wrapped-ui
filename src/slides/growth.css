@@ -117,3 +117,12 @@
   from { color: var(--white); }
   40% { transform: scale(1.08); color: #fff0ae; }
 }
+
+.growth-single-tournament { grid-column:1 / -1; }
+.growth-snapshot { grid-column:1 / -1; color:var(--white); }
+.growth-context { margin:0; color:var(--muted); }
+.season-growth[data-season="steady"] .growth-after { color:#cabfd1; }
+
+@media(max-height:650px) { .season-growth .growth-comparisons { gap:10px; margin-block:14px; } .season-growth .growth-context { font-size:16px; line-height:1.2; } .season-growth .growth-note { font-size:12px; margin-top:6px; } .season-growth[data-season="best"] .headline,.season-growth[data-season="starting"] .headline { font-size:28px; } }
+
+.season-preview-label { color:var(--dim); font:500 12px var(--font-display); margin-bottom:6px; }
